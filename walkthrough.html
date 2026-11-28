@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No. 01 · 730 Lincoln</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Jost:wght@400;500&display=swap">
+<style>
+/* VOICE: quiet, exact, a well-made architectural model on a table.
+   IDEA: the reel's sequence (plan, then model, then walkthrough) for one real house, No. 01.
+   PICTURE: the house itself, full screen, built from the working drawing.
+   COLOUR and TYPE: Hammonds Legacy limewash, dusk ink, brick, porchlight; Newsreader with Jost.
+   LAYOUT: the scene fills the screen; a folio on top, the story and controls in one bottom panel. */
+:root{--paper:#F3EFE7;--vellum:#E4DCCD;--ink:#1C2530;--muted:#5E5852;--ox:#8B1E2D;--plat:#F2D3A2;--rule:#CFC6B6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.folio{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);pointer-events:none;z-index:3}
+.night .folio{color:var(--plat)}
+.head{position:fixed;top:44px;left:max(4vw,16px);max-width:min(520px,80vw);pointer-events:none;z-index:3}
+.num{font-family:Newsreader,Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(56px,9vw,104px);line-height:1;color:var(--ox);margin:0}
+.night .num{color:var(--plat)}
+.line{font-family:Newsreader,Georgia,serif;font-weight:300;font-size:clamp(26px,3.6vw,40px);line-height:1.08;margin:6px 0 0;text-wrap:balance}
+.night .line{color:#F3EFE7}
+.panel{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100vw - 24px));background:var(--paper);border:1px solid var(--rule);z-index:4;display:flex;flex-direction:column}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--rule)}
+.seg{display:flex;border:1px solid var(--ink)}
+.seg button,.btn{font:500 12px/1 Jost,sans-serif;letter-spacing:.16em;text-transform:uppercase;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ox);color:var(--paper)}
+button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
+.story{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px}
+.kicker{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.story h2{margin:0;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:28px;line-height:1.1}
+.story p{margin:0;font-size:15px;line-height:1.5;color:var(--ink)}
+.nav{display:flex;align-items:center;gap:10px;padding-top:6px}
+.dots{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--ox);background:transparent;cursor:pointer}
+.dots button[aria-current=true]{background:var(--ox)}
+.btn{border:1px solid var(--ink)}
+.btn.primary{background:var(--ox);border-color:var(--ox);color:var(--paper)}
+.note{font-size:11px;line-height:1.4;color:var(--muted);padding:8px 16px 10px;border-top:1px solid var(--rule)}
+.label{position:fixed;z-index:2;transform:translate(-50%,-50%);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);background:rgba(243,239,231,.88);padding:3px 7px;white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.hint{font-size:12px;color:var(--muted)}
+@media(max-width:600px){.head{top:36px}.story h2{font-size:24px}.story p{font-size:14px}.seg button,.btn{padding:0 12px}.label{font-size:9px;letter-spacing:.1em}}
+@media(prefers-reduced-motion:reduce){.label{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage" aria-label="3D model of No. 01, 730 Lincoln Street" role="img"></div>
+<div class="folio"><span style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M8 8h48v30H40v18H8z"/><rect x="44" y="42" width="8" height="8" fill="#E8A84A"/></svg>Hammonds Legacy · The Register · No. 01</span><span>730 Lincoln St S · Wilson, NC</span></div>
+<div class="head"><p class="num">No. 01</p><p class="line" id="headline">It starts as a floor plan.</p></div>
+<div id="labels"></div>
+<section class="panel" aria-label="Controls">
+  <div class="row">
+    <div class="seg" role="group" aria-label="View">
+      <button id="m-plan" aria-pressed="true">Plan</button><button id="m-model" aria-pressed="false">Model</button><button id="m-walk" aria-pressed="false">Walk</button>
+    </div>
+    <div class="seg" role="group" aria-label="Light">
+      <button id="l-day" aria-pressed="true">Day</button><button id="l-eve" aria-pressed="false">Evening</button>
+    </div>
+  </div>
+  <div class="story">
+    <span class="kicker" id="kicker">Step 1 of 3</span>
+    <h2 id="title">A 1,200 sq ft working drawing</h2>
+    <p id="text">Two bedrooms plus a flex room, two baths, a covered porch. Tap Model to raise the walls.</p>
+    <div class="nav" id="walknav" hidden>
+      <div class="dots" id="dots"></div>
+      <button class="btn" id="prev">Back</button><button class="btn primary" id="next">Next</button>
+    </div>
+  </div>
+  <div class="note">Spatial study from working drawing 421010WNT (25′ × 50′6″). Not the final revision; furniture illustrative. Drag to look around.</div>
+</section>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const W=25,D=50.5,H=10,EYE=5.4;
+const P=(x,y,h=0)=>new THREE.Vector3(x-W/2,h,y-D/2);
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const cam=new THREE.PerspectiveCamera(45,1,0.1,800);
+const controls=new OrbitControls(cam,renderer.domElement);
+controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.47;controls.minDistance=20;controls.maxDistance=160;
+
+const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
+const M={wall:mat('#F7F4EE'),oak:mat('#C9A77C',{roughness:.7}),grass:mat('#B9B49A'),conc:mat('#D9D3C8'),ext:mat('#E8E2D8'),soft:mat('#EFEAE1'),ink:mat('#2A3440'),ox:mat('#8B1E2D'),glass:new THREE.MeshStandardMaterial({color:'#BFD3DA',transparent:true,opacity:.28,roughness:.1}),ceil:mat('#FBF9F5',{side:THREE.DoubleSide})};
+
+function box(x0,y0,x1,y1,h0,h1,m,parent=scene,cast=true){
+  const g=new THREE.BoxGeometry(Math.abs(x1-x0),h1-h0,Math.abs(y1-y0));
+  const o=new THREE.Mesh(g,m);o.position.copy(P((x0+x1)/2,(y0+y1)/2,(h0+h1)/2));
+  o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o;
+}
+// ground, lot, path, floors
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
+box(-60,62,90,70,-0.02,0.01,M.conc,scene,false);       // street edge / sidewalk band
+box(16.9,50.5,19.5,62,0,0.05,M.conc,scene,false);      // front path
+box(0,0,W,45.7,0,0.12,M.oak,scene,false);              // interior floor
+box(0,45.7,12.8,D,0,0.12,M.oak,scene,false);           // dining floor
+box(12.8,45.7,W,D,0,0.1,M.conc,scene,false);           // covered porch slab
+
+// walls: [x1,y1,x2,y2,[[a,b,sill,head]...]], openings measured along the wall's axis
+const walls=new THREE.Group();scene.add(walls);
+const DOOR=6.8,WIN=[3,8];
+const spec=[
+ [0,0,W,0,[[2.8,7.8,...WIN],[16.8,21.8,...WIN]]],
+ [W,0,W,45.7,[[8,10.6,...WIN],[16,17.5,4.6,8],[26,27.2,4.6,8],[33,36,...WIN],[40,43,...WIN]]],
+ [12.8,45.7,W,45.7,[[13.5,15.4,...WIN],[16.7,19.7,0,8],[20.6,22.5,...WIN]]],
+ [12.8,41.5,12.8,D,[]],
+ [0,D,12.8,D,[[1.5,5.1,...WIN],[6.4,10,...WIN]]],
+ [0,0,0,D,[[19,23.6,...WIN],[33.5,37,4,8],[41.5,45,...WIN],[46,49.5,...WIN]]],
+ [10.7,0,10.7,11.3,[[8,10.6,0,DOOR]]],
+ [0,11.3,10.7,11.3,[]],
+ [14.2,0,14.2,13.6,[[10.6,13.2,0,DOOR]]],
+ [14.2,13.6,W,13.6,[]],
+ [10.7,15.6,10.7,27.2,[[24.2,26.8,0,DOOR]]],
+ [0,15.6,10.7,15.6,[]],
+ [0,27.2,10.7,27.2,[]],
+ [14.2,13.6,14.2,19.2,[[14,16.6,0,DOOR]]],
+ [14.2,19.2,W,19.2,[[19.4,21.8,0,DOOR]]],
+ [14.2,19.2,14.2,27,[[19.6,23,0,DOOR],[24.2,26.6,0,DOOR]]],
+ [18.6,19.2,18.6,30.2,[]],
+ [14.2,23.2,18.6,23.2,[]],
+ [14.2,27,18.6,27,[]],
+ [18.6,30.2,W,30.2,[]]
+];
+const glassG=new THREE.Group();walls.add(glassG);
+for(const [x1,y1,x2,y2,ops] of spec){
+  const hz=y1===y2,a0=hz?Math.min(x1,x2):Math.min(y1,y2),a1=hz?Math.max(x1,x2):Math.max(y1,y2),c=hz?y1:x1,t=(c===0||c===W||c===D||(hz&&c===45.7&&x1>=12.8))?0.55:0.4;
+  const seg=(u0,u1,h0,h1)=>{ if(u1-u0<0.05)return; hz?box(u0-t/2,c-t/2,u1+t/2,c+t/2,h0,h1,M.wall,walls):box(c-t/2,u0-t/2,c+t/2,u1+t/2,h0,h1,M.wall,walls); };
+  let cur=a0;
+  for(const [a,b,sill,head] of [...ops].sort((p,q)=>p[0]-q[0])){
+    seg(cur,a,0,H); if(sill>0)seg(a,b,0,sill); seg(a,b,head,H);
+    if(sill>0){ const g=hz?box(a,c-0.05,b,c+0.05,sill,head,M.glass,glassG,false):box(c-0.05,a,c+0.05,b,sill,head,M.glass,glassG,false); }
+    cur=b;
+  }
+  seg(cur,a1,0,H);
+}
+// porch post, closets, furniture
+const furn=new THREE.Group();scene.add(furn);
+box(24.4,49.9,24.9,50.4,0,9.4,M.wall,walls);
+box(12.8,45.5,W,46,9.4,10,M.wall,walls);
+box(12.8,D-0.4,W,D,9.4,10,M.wall,walls);
+box(19.5,42.8,19.7,45.5,0,6.8,M.oak,walls); // front door, open
+box(0,11.3,10.7,15.6,0,8,M.soft,furn);
+box(10.9,0.2,14,6.6,0,8,M.soft,furn);
+[[0,28.6,2.1,38.5,0,3,M.soft],[0,27.2,9.8,29.3,0,3,M.soft],[9.8,27.4,12.4,30,0,6.6,M.soft],[0,27.2,9.8,28.2,4.8,7.4,M.soft],
+ [6.1,31,10.1,37,0,3,M.soft],[6,30.9,10.2,37.1,3,3.15,M.oak],
+ [3.5,43,9,47,2.3,2.5,M.oak],[4,43.5,8.5,46.5,0,2.3,M.ink],
+ [15,39,22.5,41.8,0,2.6,M.soft],[16.5,35.4,21,37.4,0,1.4,M.oak],[23.8,33,24.8,40,0,2.2,M.soft],
+ [16.5,1,21.5,7.7,0,2.1,M.soft],[16.5,0.4,21.5,1,0,3.6,M.oak],[2,1,7,7.7,0,2.1,M.soft],[2,0.4,7,1,0,3.6,M.oak],
+ [0.4,18,2.6,23,0,2.5,M.oak],[15,13.8,19.4,15.4,0,3,M.soft],[15,19.6,17.6,21.6,0,6,M.soft],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
+].forEach(([a,b,c,d,h0,h1,m])=>box(a,b,c,d,h0,h1,m,furn));
+// bar stools
+for(const y of [32,34,36]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.6,16),M.ink);s.position.copy(P(10.9,y,1.3));s.castShadow=true;furn.add(s);}
+// ceiling for the walk
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=H;ceil.visible=false;scene.add(ceil);
+
+// light
+const hemi=new THREE.HemisphereLight('#FFF8EC','#8E8573',1.1);scene.add(hemi);
+const sun=new THREE.DirectionalLight('#FFF1DC',2.2);sun.position.set(-40,70,30);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:200});sun.shadow.bias=-0.0005;scene.add(sun);
+const lamps=[[18.9,48,8],[18.9,38,9],[6.4,45.5,8],[8,33,9],[12.4,18,9],[5,6,9],[19.6,6,9],[5,21,9]].map(([x,y,h])=>{const l=new THREE.PointLight('#FFC98A',0,32,1.4);l.position.copy(P(x,y,h));scene.add(l);return l;});
+const path=[17.2,18.2,19.2].map(x=>{const l=new THREE.PointLight('#FFB870',0,10,1.6);l.position.copy(P(x+(x>18?1.6:-1.6),56+(x-17.2)*2,0.6));scene.add(l);return l;});
+
+let night=false;
+function setLight(n){
+  night=n;document.body.classList.toggle('night',n);
+  scene.background=new THREE.Color(n?'#1C2530':'#F1ECE3');scene.fog=new THREE.Fog(n?'#1C2530':'#F1ECE3',90,260);
+  hemi.intensity=n?0.12:1.1;sun.intensity=n?0.15:2.2;sun.color.set(n?'#8FA3C8':'#FFF1DC');
+  lamps.forEach(l=>l.intensity=n?28:0);path.forEach(l=>l.intensity=n?6:0);
+  M.glass.color.set(n?'#FFD9A0':'#BFD3DA');M.glass.opacity=n?0.55:0.28;M.glass.emissive=new THREE.Color(n?'#5A3A14':'#000');
+  setPressed('l-day',!n);setPressed('l-eve',n);
+}
+
+// labels
+const rooms=[['Bedroom 2',5.3,5.6],['Bedroom 1',19.6,9.8],['Flex · office',5.3,21.4],['Bath 1',20.6,16.4],['Laundry',16.4,21.2],['Pantry',16.4,25.1],['Bath 2',21.8,24.7],['Hall',12.4,19],['Kitchen',4.4,33.5],['Living',19.5,33],['Dining',6.4,48.6],['Porch',18.9,48.1]];
+const labBox=document.getElementById('labels');
+const labs=rooms.map(([t,x,y])=>{const d=document.createElement('div');d.className='label';d.textContent=t;labBox.appendChild(d);return {d,v:P(x,y,0.5)};});
+
+// walkthrough stops: [title, kicker, text, from(x,y), look(x,y)]
+const stops=[
+ ['From the sidewalk','Arrival','A straight path, low lights at your feet, and a recessed porch you can find from the street.',[18.2,66],[18.2,46]],
+ ['The porch','Arrival','A seat beside the front door. Somewhere to set the groceries down and take your keys out.',[18.2,52.6],[18.2,44]],
+ ['Through the front door','First view','Step inside and look left: the dining table sits in the front window.',[18.2,44.4],[4,44]],
+ ['The living room','Light','Windows on two sides. Morning light comes in from one side and evening light from the other.',[22.5,44],[15,31]],
+ ['The table','Gathering','Dinner in the front window, two steps from the kitchen.',[11,40],[3,48]],
+ ['The kitchen','Daily life','The working drawing shows an island with bar seating. The lookbook calls for a curved peninsula. That choice is still open.',[12,39],[4,30]],
+ ['The hall','Quiet','A short hall turns away from the living room, so the bedrooms stay quiet.',[12.4,30],[12.4,6]],
+ ['The flex room','Room to grow','An office now, a guest room later, or a third bedroom.',[12.4,25.5],[3,20]],
+ ['Bedroom 1','Rest','At the back of the house, away from the street.',[12.6,12],[21,4]]
+];
+const dots=document.getElementById('dots');
+stops.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Stop '+(i+1)+': '+s[0]);b.addEventListener('click',()=>go(i));dots.appendChild(b);});
+
+// modes
+let mode='plan',stop=0,tween=null,yaw=0,pitch=0;
+const look=new THREE.Vector3(),camTarget=new THREE.Vector3();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function setPressed(id,v){document.getElementById(id).setAttribute('aria-pressed',String(v));}
+function animate(toPos,toLook,ms,after){
+  const fp=cam.position.clone(),fl=camTarget.clone(),t0=performance.now(),dur=reduce?1:ms;
+  tween=t=>{let k=Math.min(1,(t-t0)/dur);k=k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+    cam.position.lerpVectors(fp,toPos,k);camTarget.lerpVectors(fl,toLook,k);cam.lookAt(camTarget);
+    if(k>=1){tween=null;after&&after();}};
+}
+let wallScale=0.02,wallGoal=0.02;
+function setMode(m){
+  mode=m;['plan','model','walk'].forEach(x=>setPressed('m-'+x,x===m));
+  const head=document.getElementById('headline'),nav=document.getElementById('walknav');
+  ceil.visible=m==='walk';nav.hidden=m!=='walk';controls.enabled=m!=='walk';
+  if(m==='plan'){wallGoal=0.02;head.textContent='It starts as a floor plan.';cam.fov=40;
+    story('Step 1 of 3','A 1,200 sq ft working drawing','Two bedrooms plus a flex room, two baths, a covered porch. Tap Model to raise the walls.');
+    animate(new THREE.Vector3(0,92,8),new THREE.Vector3(0,0,2),1400,()=>controls.target.copy(camTarget));}
+  if(m==='model'){wallGoal=1;head.textContent='Then it becomes a house.';cam.fov=40;
+    story('Step 2 of 3','25 feet wide, 50 feet deep','Ten-foot walls, real window openings, the porch tucked into the front corner. Drag to turn it around. Tap Walk to go inside.');
+    animate(new THREE.Vector3(34,46,62),new THREE.Vector3(0,2,2),1600,()=>controls.target.copy(camTarget));}
+  if(m==='walk'){wallGoal=1;head.textContent='Now walk through it.';cam.fov=68;go(0,true);}
+  cam.updateProjectionMatrix();
+}
+function story(k,t,p){document.getElementById('kicker').textContent=k;document.getElementById('title').textContent=t;document.getElementById('text').textContent=p;}
+function go(i,first){
+  stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=0;
+  const [t,k,p,f,l]=stops[stop];
+  story('Step 3 of 3 · '+k+' · '+(stop+1)+'/'+stops.length,t,p);
+  [...dots.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===stop)));
+  document.getElementById('prev').disabled=stop===0;document.getElementById('next').textContent=stop===stops.length-1?'Start over':'Next';
+  animate(P(f[0],f[1],EYE),P(l[0],l[1],EYE-0.4),first?2000:1700);
+}
+document.getElementById('m-plan').onclick=()=>setMode('plan');
+document.getElementById('m-model').onclick=()=>setMode('model');
+document.getElementById('m-walk').onclick=()=>setMode('walk');
+document.getElementById('l-day').onclick=()=>setLight(false);
+document.getElementById('l-eve').onclick=()=>setLight(true);
+document.getElementById('prev').onclick=()=>go(stop-1);
+document.getElementById('next').onclick=()=>go(stop===stops.length-1?0:stop+1);
+addEventListener('keydown',e=>{if(mode!=='walk')return;if(e.key==='ArrowRight')go(stop+1);if(e.key==='ArrowLeft')go(stop-1);});
+// drag to look around while walking
+let drag=null;
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'&&!tween)drag={x:e.clientX,y:e.clientY,yaw,pitch};});
+addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw-(e.clientX-drag.x)*0.005;pitch=Math.max(-0.6,Math.min(0.6,drag.pitch-(e.clientY-drag.y)*0.004));});
+addEventListener('pointerup',()=>drag=null);
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+
+const tmp=new THREE.Vector3();
+renderer.setAnimationLoop(t=>{
+  wallScale+=(wallGoal-wallScale)*(reduce?1:0.06);walls.scale.y=wallScale;furn.visible=wallScale>0.5;glassG.visible=wallScale>0.9;
+  if(tween)tween(t);
+  else if(mode==='walk'){const dir=camTarget.clone().sub(cam.position);const base=Math.atan2(dir.x,dir.z);
+    tmp.set(Math.sin(base+yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(base+yaw)*Math.cos(pitch)).add(cam.position);cam.lookAt(tmp);}
+  else controls.update();
+  const showLab=mode!=='walk'&&!tween;const w=stage.clientWidth,h=stage.clientHeight;
+  for(const l of labs){tmp.copy(l.v);tmp.y=mode==='model'?0.5:0.5;tmp.project(cam);
+    l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h)+'px';l.d.style.opacity=showLab&&tmp.z<1?1:0;}
+  renderer.render(scene,cam);
+});
+cam.position.set(0,92,8);camTarget.set(0,0,2);cam.lookAt(camTarget);controls.target.copy(camTarget);
+setLight(false);setMode('plan');
+}
+</script>
+</body>
+</html>

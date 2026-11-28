@@ -1,0 +1,108 @@
+/* Hammonds Legacy Homes — generated from tokens.json */
+:root, [data-theme="light"] {
+  --limewash: #f3efe7; /* The page: morning light on limewash (Morning), dusk (Evening). */
+  --clay: #e4dccd; /* Alternate sections, image mats, the colophon panel, proposed parcels. ink and ink-muted stay legible on it. */
+  --ink: #1c2530; /* Headlines and body text on limewash and clay (13.5:1 Morning, 15:1 Evening). */
+  --ink-muted: #5e5852; /* Captions, folios, dates, on limewash or clay (5.1:1+). */
+  --heirloom: #8b1e2d; /* Heirloom red, for the grandmother's red lipstick. The brand's one strong color: primary actions, one band per page, open to visit, Passport stamps, the key tag at closing. Text on it is on-heirloom. */
+  --heirloom-text: #8b1e2d; /* Links and accent text on limewash (7.9:1 Morning, 6:1 Evening). */
+  --on-heirloom: #f3efe7; /* Text on an heirloom fill (7.9:1). */
+  --porchlight: #e8a84a; /* The light in the mark and in evening scenes. A fill on ink (7.5:1) or heirloom; never text on light grounds. */
+  --rule: #cfc6b6; /* Hairline rules between parts of a page. Rules, not boxes or shadows. */
+  --focus: var(--heirloom-text); /* 2px keyboard focus outline, 2px offset. */
+}
+[data-theme="dark"] {
+  --limewash: #141b23;
+  --clay: #1e2731;
+  --ink: #f3efe7;
+  --ink-muted: #9a938a;
+  --heirloom: #8b1e2d;
+  --heirloom-text: #e07a86;
+  --on-heirloom: #f3efe7;
+  --porchlight: #e8a84a;
+  --rule: #2e3945;
+  --focus: var(--porchlight);
+}
+:root {
+  --space-8: 8px; /* Folio to headline; tight stacks. */
+  --space-16: 16px; /* Paragraph spacing; button padding. */
+  --space-32: 32px; /* Between headline, deck and rule. */
+  --space-48: 48px; /* Between blocks within a section. */
+  --space-96: 96px; /* Section openings. Space is the luxury. */
+  --radius-none: 0px; /* Everything: photos, bands, buttons, inputs. Square like the mark. */
+  --radius-arch: 999px; /* Top corners only, for one arch-topped hero frame per page. */
+  --font-serif: Newsreader, Georgia, serif;
+  --font-sans: Jost, "Futura PT", Futura, system-ui, sans-serif;
+  --text-numeral: 400 128px/1 var(--font-serif);
+  --text-display-xl: 400 64px/68px var(--font-serif);
+  --text-display-l: 400 44px/50px var(--font-serif);
+  --text-deck: 400 22px/32px var(--font-serif);
+  --text-body-serif: 400 17px/28px var(--font-serif);
+  --text-folio: 500 11px/16px var(--font-sans);
+  --text-body: 400 16px/26px var(--font-sans);
+  --text-caption: 400 13px/20px var(--font-sans);
+  --text-button: 500 12px/16px var(--font-sans);
+}
+.numeral {
+  font-family: var(--font-serif);
+  font-size: 128px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display-xl {
+  font-family: var(--font-serif);
+  font-size: 64px;
+  line-height: 68px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.display-l {
+  font-family: var(--font-serif);
+  font-size: 44px;
+  line-height: 50px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.deck {
+  font-family: var(--font-serif);
+  font-size: 22px;
+  line-height: 32px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-serif {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.folio {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 26px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
