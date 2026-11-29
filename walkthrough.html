@@ -45,6 +45,37 @@ button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
 .hint{font-size:12px;color:var(--muted)}
 @media(max-width:600px){.head{top:36px}.story h2{font-size:24px}.story p{font-size:14px}.seg button,.btn{padding:0 12px}.label{font-size:9px;letter-spacing:.1em}}
 @media(prefers-reduced-motion:reduce){.label{transition:none}}
+
+/* Glass interface: progressive enhancement, not native Apple material. */
+:root{--glass:rgba(243,239,231,.84);--glass-edge:rgba(255,255,255,.65)}
+.night{--glass:rgba(28,37,48,.86);--glass-edge:rgba(255,255,255,.23)}
+.panel{background:transparent;border:0;gap:8px;width:min(680px,calc(100% - 24px));bottom:max(12px,env(safe-area-inset-bottom));pointer-events:none}
+.panel>*{pointer-events:auto}
+.panel .row,.story,.glass-toggle{background:var(--glass);border:1px solid var(--glass-edge);border-radius:24px;box-shadow:0 5px 24px #0002,inset 0 1px 1px #fff5;-webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%)}
+.panel .row{justify-content:center;padding:6px;gap:6px}
+.seg{border:0;border-radius:999px;background:#8882;padding:3px}
+.seg button,.btn{border:0!important;border-radius:999px;letter-spacing:.06em;padding:0 13px}
+.seg button[aria-pressed=true],.btn.primary{background:var(--ox);color:var(--paper)}
+.story{padding:8px 12px;gap:3px}
+.story h2{font-size:21px}
+.story p,.story .kicker,.note{display:none}
+.story.expanded p,.story.expanded .kicker,.story.expanded .note{display:block}
+.story .note{padding:6px 0 0;border:0}
+.story-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.glass-toggle{color:var(--ink);font:500 13px Jost,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+.story-top button{border:0;background:transparent;color:inherit;min-height:44px;min-width:44px;font-size:20px;cursor:pointer}
+.nav[hidden]{display:none!important}
+.nav{padding:0;justify-content:space-between}
+.dots{justify-content:center;gap:5px}
+.dots button{width:8px;height:8px}
+.btn:disabled{opacity:.4}
+.night .panel,.night .story p,.night .seg button,.night .btn,.night .glass-toggle{color:var(--paper)}
+.night .kicker,.night .note{color:#ddd}
+#immersive{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));z-index:6}
+.immersive .panel,.immersive .head,.immersive .folio,.immersive #labels{display:none}
+.folio{padding-right:110px}
+@media(max-width:600px){.folio{font-size:9px;letter-spacing:.09em;flex-direction:column;gap:2px;padding:12px 100px 0 14px}.head{top:65px;left:14px}.num{font-size:42px}.line{display:none}.panel .row{flex-wrap:nowrap}.seg button{font-size:11px;padding:0 9px}.story h2{font-size:19px}.story.expanded{max-height:40dvh;overflow:auto}.panel{gap:6px}.dots{gap:4px}}
+@media(prefers-reduced-transparency:reduce){:root{--glass:#F3EFE7}.night{--glass:#1C2530}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -52,7 +83,7 @@ button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
 <div id="stage" aria-label="3D model of No. 01, 730 Lincoln Street" role="img"></div>
 <div class="folio"><span style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M8 8h48v30H40v18H8z"/><rect x="44" y="42" width="8" height="8" fill="#E8A84A"/></svg>Hammonds Legacy · The Register · No. 01</span><span>730 Lincoln St S · Wilson, NC</span></div>
 <div class="head"><p class="num">No. 01</p><p class="line" id="headline">It starts as a floor plan.</p></div>
-<div id="labels"></div>
+<div id="labels"></div><button id="immersive" class="glass-toggle" aria-pressed="false">Hide UI</button>
 <section class="panel" aria-label="Controls">
   <div class="row">
     <div class="seg" role="group" aria-label="View">
@@ -64,15 +95,19 @@ button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
   </div>
   <div class="story">
     <span class="kicker" id="kicker">Step 1 of 3</span>
-    <h2 id="title">A 1,200 sq ft working drawing</h2>
+    <div class="story-top"><h2 id="title">A 1,200 sq ft working drawing</h2><button id="details" aria-label="Expand scene details" aria-expanded="false">⌃</button></div>
     <p id="text">Two bedrooms plus a flex room, two baths, a covered porch. Tap Model to raise the walls.</p>
     <div class="nav" id="walknav" hidden>
       <div class="dots" id="dots"></div>
       <button class="btn" id="prev">Back</button><button class="btn primary" id="next">Next</button>
     </div>
-  </div>
   <div class="note">Spatial study from working drawing 421010WNT (25′ × 50′6″). Not the final revision; furniture illustrative. Drag to look around.</div>
+  </div>
 </section>
+<script>
+const details=document.getElementById("details");details.onclick=()=>{const open=document.querySelector(".story").classList.toggle("expanded");details.setAttribute("aria-expanded",String(open));details.setAttribute("aria-label",open?"Collapse scene details":"Expand scene details");details.textContent=open?"⌄":"⌃";};
+const immersive=document.getElementById("immersive");immersive.onclick=()=>{const active=document.body.classList.toggle("immersive");immersive.setAttribute("aria-pressed",String(active));immersive.textContent=active?"Show UI":"Hide UI";};
+</script>
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
