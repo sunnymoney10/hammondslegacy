@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>No. 01 · 730 Lincoln</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Jost:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
 /* VOICE: quiet, exact, a well-made architectural model on a table.
    IDEA: the reel's sequence (plan, then model, then walkthrough) for one real house, No. 01.
@@ -74,16 +74,104 @@ button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
 #immersive{position:fixed;right:12px;top:max(12px,env(safe-area-inset-top));z-index:6}
 .immersive .panel,.immersive .head,.immersive .folio,.immersive #labels{display:none}
 .folio{padding-right:110px}
-@media(max-width:600px){.folio{font-size:9px;letter-spacing:.09em;flex-direction:column;gap:2px;padding:12px 100px 0 14px}.head{top:65px;left:14px}.num{font-size:42px}.line{display:none}.panel .row{flex-wrap:nowrap}.seg button{font-size:11px;padding:0 9px}.story h2{font-size:19px}.story.expanded{max-height:40dvh;overflow:auto}.panel{gap:6px}.dots{gap:4px}}
+#stop-picker{display:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--glass:var(--paper)}.night{--glass:var(--ink)}
+}
+@media (max-width:700px), (max-height:500px){
+  body{display:grid;grid-template-rows:auto minmax(120px,1fr) auto;height:100vh;height:100dvh;overflow-y:auto}
+  html{overflow:auto}
+  .folio{position:static;grid-row:1;display:grid;gap:0;padding:max(8px,env(safe-area-inset-top)) 0 6px max(12px,env(safe-area-inset-left));margin-right:calc(96px + env(safe-area-inset-right));font-size:10px;letter-spacing:.07em}
+  .head{display:none} /* The folio already identifies the residence. */
+  #immersive{right:max(8px,env(safe-area-inset-right));top:max(2px,env(safe-area-inset-top))}
+  #stage,#labels{position:relative;inset:auto;grid-row:2;grid-column:1;overflow:hidden}
+  #labels{pointer-events:none}.label{position:absolute}
+  .panel{position:static;transform:none;grid-row:3;width:auto;gap:2px;align-items:center;padding:2px max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .panel .row{width:fit-content;max-width:100%;padding:1px;gap:2px}
+  .seg{padding:1px}.seg button{min-width:44px;padding:0 6px;letter-spacing:0}
+  .story{width:min(100%,440px);padding:0 8px;gap:0}
+  .story h2{font-size:18px}.story.expanded{max-height:35vh;overflow:auto}
+  .story:has(.nav:not([hidden])){display:grid;grid-template-columns:1fr auto;align-items:center}
+  .story:has(.nav:not([hidden])) .story-top{gap:0}
+  .story.expanded p,.story.expanded .kicker,.story.expanded .note{grid-column:1/-1}
+  #walknav{grid-column:2;grid-row:1;gap:1px}
+  .story.expanded #walknav{grid-row:auto}
+  .nav .btn{padding:0 5px;min-width:44px;letter-spacing:0}
+  .dots{display:none}#stop-picker{display:block;height:44px;min-width:44px;color:inherit;background:transparent;border:0;font:inherit}
+  .night{background:var(--ink)}.night .panel{color:var(--paper)}
+  .immersive #stage{grid-row:1/-1}
+}
+.dots button{width:44px;height:44px;border:0;background:transparent;display:grid;place-items:center}
+.dots button::after{content:"";width:7px;height:7px;border:1px solid currentColor;border-radius:50%}
+.dots button[aria-current=true]{background:transparent}.dots button[aria-current=true]::after{background:currentColor}
+.night .dots button{color:var(--paper)}
 @media(prefers-reduced-transparency:reduce){:root{--glass:#F3EFE7}.night{--glass:#1C2530}}
+#route-open{white-space:nowrap}#progress{font-variant-numeric:tabular-nums}
+#tour-route{width:min(540px,calc(100% - 24px));max-height:85vh;max-height:85dvh;padding:0;border:1px solid var(--rule);border-radius:20px;color:var(--ink);background:var(--paper);box-shadow:0 16px 64px #0004}
+#tour-route::backdrop{background:rgba(28,37,48,.55)}
+#tour-route header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--rule)}
+#tour-route h2{font:400 32px/1.1 Newsreader,Georgia,serif;margin:3px 0}
+#tour-route small,figcaption{color:var(--muted);font-size:13px}
+#tour-route button{font:inherit;color:inherit;background:transparent;min-height:44px;border:0;cursor:pointer}
+.route-body{display:grid;grid-template-columns:minmax(76px,1fr) minmax(165px,1.6fr);gap:10px;padding:12px}
+.route-body figure{margin:0;text-align:center;align-self:center}.route-body svg{width:100%;max-height:310px;color:var(--ox)}
+#route-list{padding:0;margin:0;list-style:none}
+#route-list button{width:100%;text-align:left;border-bottom:1px solid var(--rule);padding:4px 8px}
+#route-list button[aria-current=true]{background:var(--vellum);color:var(--ox);border-radius:8px}
+#route-list span{font-variant-numeric:tabular-nums;margin-right:6px;color:var(--muted);font-size:13px}
+#walknav .dots{display:none}
+#walk-pad{display:none}
+.walking #walk-pad{display:flex;position:fixed;left:max(12px,env(safe-area-inset-left));top:max(100px,22vh);z-index:4;flex-direction:column;gap:4px}
+#walk-pad button{touch-action:none;user-select:none;min-width:54px;min-height:44px}
+.compare{display:none}
+.story.expanded .compare{display:grid;grid-column:1/-1;gap:2px;font-size:14px;padding:4px 0}
+.compare input{width:100%;height:32px;accent-color:var(--ox)}
+#route-map circle{cursor:pointer;pointer-events:bounding-box}
+.study-tools:not([hidden]){display:flex;grid-column:1/-1;gap:8px;align-items:center;justify-content:space-between;padding:2px 4px;font-size:14px}
+.study-tools select{min-height:44px;max-width:58%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:0 8px}
+@media(max-width:700px){
+  .walking .panel{background:var(--paper);border-top:1px solid var(--rule);gap:0;padding-top:0}
+  .night.walking .panel{background:var(--ink)}
+  .walking .panel .row,.walking .story{box-shadow:none;border:0;border-radius:0;background:transparent;backdrop-filter:none}
+  .walking .story-top h2{font-size:22px}
+  .walking .study-tools select{border:0;background:transparent;color:inherit;font:500 14px Jost,system-ui}
+  .walking .study-tools{border-top:1px solid var(--rule);padding:0 6px}
+  .walking .study-tools label{font-size:14px}
+  .walking #walk-pad{top:auto;bottom:34vh;flex-direction:row}
+  .walking #walk-pad button{min-width:44px;padding:0 10px}
+  .immersive.walking #walk-pad{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+#impression{padding:0;border:0;background:#24201c;color:white;width:min(100vw,840px);height:100vh;height:100dvh;max-height:100dvh;max-width:100vw}
+#impression::backdrop{background:#191714ed}
+#impression img{height:100%;width:100%;object-fit:contain;object-position:center}
+.impression-caption{position:absolute;inset:auto 0 0;padding:70px clamp(24px,6vw,60px) max(28px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#191713eb)}
+.impression-caption span{font-size:13px;letter-spacing:.08em}.impression-caption h2{font:400 clamp(38px,8vw,72px)/1 Newsreader,Georgia,serif;margin:8px 0}
+.impression-caption p{font-size:14px;margin:0 0 18px}.impression-caption button{min-height:46px;border:0;padding:0 24px;border-radius:4px;background:#f3efe7;color:#251e1c;font:500 16px Jost,system-ui}
+#view-impression:not([hidden]){grid-column:1/-1;min-height:44px;text-decoration:underline;text-underline-offset:4px;justify-self:start}
+.immersive.walking #walk-pad,.static-view .panel,.static-view #walk-pad,.static-view #immersive{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  body{grid-template-columns:minmax(0,1fr) min(42vw,340px);grid-template-rows:auto minmax(0,1fr)}
+  #stage,#labels{grid-column:1;grid-row:2}
+  .folio{grid-column:1;grid-row:1;margin-right:0}
+  .panel{grid-column:2;grid-row:1/3;align-self:stretch;justify-content:flex-start;overflow:auto;padding-top:52px}
+  .walking .panel{padding-top:52px}
+  .walking #walk-pad{top:auto;bottom:max(8px,env(safe-area-inset-bottom));flex-direction:row}
+  .immersive #stage{grid-column:1/-1;grid-row:1/-1}
+}
+.house-link{pointer-events:auto;color:inherit;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px}
+button.label{appearance:none;font-family:inherit;border:0;color:var(--ink)}
+button.label:enabled{pointer-events:auto;border-radius:18px;padding:6px 10px;background:var(--ink);color:var(--paper);cursor:pointer}
+button.label:enabled::before{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
+button.label:enabled:focus-visible{outline:3px solid var(--ox);outline-offset:3px}
+.house-link{min-height:44px}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="stage" aria-label="3D model of No. 01, 730 Lincoln Street" role="img"></div>
-<div class="folio"><span style="display:flex;align-items:center;gap:8px"><svg width="16" height="16" viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" d="M8 8h48v30H40v18H8z"/><rect x="44" y="42" width="8" height="8" fill="#E8A84A"/></svg>Hammonds Legacy · The Register · No. 01</span><span>730 Lincoln St S · Wilson, NC</span></div>
+<div class="folio"><span style="display:flex;align-items:center;gap:8px"><img src="hl-mark.svg" width="18" height="18" alt=""><a href="lincoln-house.html" class="house-link">Lincoln House overview</a></span><span>Wilson, NC · Concept study</span></div>
 <div class="head"><p class="num">No. 01</p><p class="line" id="headline">It starts as a floor plan.</p></div>
 <div id="labels"></div><button id="immersive" class="glass-toggle" aria-pressed="false">Hide UI</button>
+<div id="walk-pad" role="group" aria-label="Hold to move, drag the scene to look around"><button class="glass-toggle" data-step="1">Forward</button><button class="glass-toggle" data-step="-1">Back up</button></div>
 <section class="panel" aria-label="Controls">
   <div class="row">
     <div class="seg" role="group" aria-label="View">
@@ -96,26 +184,73 @@ button:focus-visible{outline:2px solid var(--ox);outline-offset:2px}
   <div class="story">
     <span class="kicker" id="kicker">Step 1 of 3</span>
     <div class="story-top"><h2 id="title">A 1,200 sq ft working drawing</h2><button id="details" aria-label="Expand scene details" aria-expanded="false">⌃</button></div>
-    <p id="text">Two bedrooms plus a flex room, two baths, a covered porch. Tap Model to raise the walls.</p>
+    <p id="text">Enter the porch, kitchen or bedroom from the plan. Choose Model to see how the house takes shape.</p>
     <div class="nav" id="walknav" hidden>
-      <div class="dots" id="dots"></div>
+      <button class="btn" id="route-open" aria-haspopup="dialog" aria-controls="tour-route">Stops <span id="progress"></span></button>
+
       <button class="btn" id="prev">Back</button><button class="btn primary" id="next">Next</button>
     </div>
-  <div class="note">Spatial study from working drawing 421010WNT (25′ × 50′6″). Not the final revision; furniture illustrative. Drag to look around.</div>
+  <div id="build-tools" class="study-tools" hidden><button id="build-play" class="btn primary" type="button">Play sequence</button>
+    <select id="build-stage" aria-label="Construction study stage"><option value="slab">Footprint</option><option value="frame">Wall framing</option><option value="shell">Exterior concept</option><option value="cutaway" selected>Interior cutaway</option></select></div>
+    <button class="btn" id="view-impression" hidden>View design concept</button>
+    <label id="kitchen-tools" class="study-tools" hidden>Cabinet finish
+    <select id="cabinet"><option value="#EFEAE1">Limewash</option><option value="#CFAB82" selected>Natural oak veneer</option><option value="#7B8970">Soft sage</option></select></label>
+    <label id="counter-tools" class="study-tools" hidden>Island surface study
+    <select id="counter"><option value="oak">Oiled oak</option><option value="chalk" selected>Pale limestone tone</option><option value="slate">Matte basalt laminate</option></select></label>
+    <label class="compare" for="finish">Compare finishes <input id="finish" type="range" min="0" max="100" value="0" aria-label="Neutral model reveal percentage"><small>Material study · Neutral model</small></label>
+  <div class="note"><a style="color:inherit;display:inline-flex;align-items:center;min-height:44px" href="materials.html">View the proposed interior finishes</a><br>Spatial study from working drawing 421010WNT (25′ × 50′6″). Not the final revision; furniture illustrative. Drag to look around.</div>
   </div>
 </section>
+<dialog id="impression" aria-labelledby="impression-title">
+  <img loading="lazy" src="assets/kitchen.jpg" alt="Kitchen concept with wood cabinetry, a pale island surface and an olive backsplash">
+  <div class="impression-caption"><span>Lincoln House · Design impression</span><h2 id="impression-title">The kitchen</h2><p>Illustrative materials and furnishings</p><button id="explore-kitchen">Explore in 3D</button></div>
+</dialog>
+<dialog id="tour-route" aria-labelledby="route-title">
+  <header><div><small>Lincoln House · Concept study</small><h2 id="route-title">Walk the house</h2></div><button id="route-close" aria-label="Close tour stops">Close</button></header>
+  <div class="route-body">
+    <figure><svg id="route-map" viewBox="-3 -3 32 74" role="group" aria-label="Tour path from the sidewalk through the house">
+      <rect x="0" y="0" width="25" height="50.5" fill="none" stroke="currentColor" stroke-width=".35"/>
+    </svg><figcaption>Tour path · schematic</figcaption></figure>
+    <ol id="route-list"></ol>
+  </div>
+</dialog>
 <script>
 const details=document.getElementById("details");details.onclick=()=>{const open=document.querySelector(".story").classList.toggle("expanded");details.setAttribute("aria-expanded",String(open));details.setAttribute("aria-label",open?"Collapse scene details":"Expand scene details");details.textContent=open?"⌄":"⌃";};
-const immersive=document.getElementById("immersive");immersive.onclick=()=>{const active=document.body.classList.toggle("immersive");immersive.setAttribute("aria-pressed",String(active));immersive.textContent=active?"Show UI":"Hide UI";};
+const immersive=document.getElementById("immersive");immersive.onclick=()=>{const active=document.body.classList.toggle("immersive");immersive.setAttribute("aria-pressed",String(active));immersive.textContent=active?"Restore UI":"Hide UI";};
+addEventListener('keydown',event=>{
+  if(event.key==='Escape' && document.body.classList.contains('immersive')){
+    immersive.click();
+    immersive.focus();
+  }
+});
 </script>
 <script type="module">
-import * as THREE from 'three';
-import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-{
+function showStaticView(){
+  document.body.classList.add('static-view');
+  const route=document.getElementById('tour-route');
+  if(route.open)route.close();
+  const imageView=document.getElementById('impression');
+  imageView.querySelector('p').textContent='3D is unavailable in this browser. You can still view the kitchen design impression.';
+  const retry=document.getElementById('explore-kitchen');
+  retry.textContent='Retry 3D';
+  retry.onclick=()=>location.reload();
+  if(!imageView.querySelector('a')){
+    const home=document.createElement('a');
+    home.href='lincoln-house.html';
+    home.textContent='Lincoln House overview';
+    home.style.cssText='color:white;margin-left:16px;';
+    retry.after(home);
+  }
+  imageView.oncancel=event=>event.preventDefault();
+  if(!imageView.open)imageView.showModal();
+}
+function startWalkthrough(THREE, OrbitControls){
 const W=25,D=50.5,H=10,EYE=5.4;
 const P=(x,y,h=0)=>new THREE.Vector3(x-W/2,h,y-D/2);
 const stage=document.getElementById('stage');
-const renderer=new THREE.WebGLRenderer({antialias:true});
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true})}catch{showStaticView();return}
+renderer.domElement.addEventListener('webglcontextlost',showStaticView);
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
@@ -126,7 +261,7 @@ const controls=new OrbitControls(cam,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.47;controls.minDistance=20;controls.maxDistance=160;
 
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
-const M={wall:mat('#F7F4EE'),oak:mat('#C9A77C',{roughness:.7}),grass:mat('#B9B49A'),conc:mat('#D9D3C8'),ext:mat('#E8E2D8'),soft:mat('#EFEAE1'),ink:mat('#2A3440'),ox:mat('#8B1E2D'),glass:new THREE.MeshStandardMaterial({color:'#BFD3DA',transparent:true,opacity:.28,roughness:.1}),ceil:mat('#FBF9F5',{side:THREE.DoubleSide})};
+const M={wall:mat('#e9e3d6'),oak:mat('#C9A77C',{roughness:.7}),grass:mat('#B9B49A'),conc:mat('#D9D3C8'),ext:mat('#E8E2D8'),soft:mat('#EFEAE1'),ink:mat('#2A3440'),ox:mat('#8B1E2D'),glass:new THREE.MeshStandardMaterial({color:'#BFD3DA',transparent:true,opacity:.28,roughness:.1}),ceil:mat('#FBF9F5',{side:THREE.DoubleSide})};
 
 function box(x0,y0,x1,y1,h0,h1,m,parent=scene,cast=true){
   const g=new THREE.BoxGeometry(Math.abs(x1-x0),h1-h0,Math.abs(y1-y0));
@@ -137,9 +272,33 @@ function box(x0,y0,x1,y1,h0,h1,m,parent=scene,cast=true){
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(300,300),M.grass);ground.rotation.x=-Math.PI/2;ground.position.y=-0.02;ground.receiveShadow=true;scene.add(ground);
 box(-60,62,90,70,-0.02,0.01,M.conc,scene,false);       // street edge / sidewalk band
 box(16.9,50.5,19.5,62,0,0.05,M.conc,scene,false);      // front path
-box(0,0,W,45.7,0,0.12,M.oak,scene,false);              // interior floor
-box(0,45.7,12.8,D,0,0.12,M.oak,scene,false);           // dining floor
+const interiorFloor=box(0,0,W,45.7,0,0.12,M.oak,scene,false);              // interior floor
+const diningFloor=box(0,45.7,12.8,D,0,0.12,M.oak,scene,false);           // dining floor
 box(12.8,45.7,W,D,0,0.1,M.conc,scene,false);           // covered porch slab
+
+// Schematic street context; only visible in eye-level views.
+const streetContext=new THREE.Group();
+scene.add(streetContext);
+const asphalt=mat('#686865'),roofTone=mat('#716d64'),leaf=mat('#768365');
+box(-100,71,105,94,-.01,.02,asphalt,streetContext,false);
+function neighboringMass(x,z,width,depth,height){
+  box(x,z,x+width,z+depth,0,height,M.ext,streetContext);
+  const section=new THREE.Shape();
+  section.moveTo(0,0);section.lineTo(width/2,3.6);section.lineTo(width,0);section.closePath();
+  const roof=new THREE.Mesh(new THREE.ExtrudeGeometry(section,{depth:depth+.8,bevelEnabled:false}),roofTone);
+  roof.position.copy(P(x,z-.4,height));streetContext.add(roof);
+}
+neighboringMass(-42,107,21,29,9);
+neighboringMass(-8,112,23,33,10);
+neighboringMass(32,109,20,30,9);
+neighboringMass(46,14,17,30,9);
+const crown=new THREE.IcosahedronGeometry(1,1);
+for(const [x,z,height,radius] of [[-21,27,16,9],[-24,47,19,10],[-31,36,14,8],[-32,114,17,8],[24,120,18,9]]){
+  box(x-.5,z-.5,x+.5,z+.5,0,height,M.oak,streetContext);
+  const canopy=new THREE.Mesh(crown,leaf);
+  canopy.position.copy(P(x,z,height));canopy.scale.set(radius,radius*.85,radius);
+  streetContext.add(canopy);
+}
 
 // walls: [x1,y1,x2,y2,[[a,b,sill,head]...]], openings measured along the wall's axis
 const walls=new THREE.Group();scene.add(walls);
@@ -149,7 +308,7 @@ const spec=[
  [W,0,W,45.7,[[8,10.6,...WIN],[16,17.5,4.6,8],[26,27.2,4.6,8],[33,36,...WIN],[40,43,...WIN]]],
  [12.8,45.7,W,45.7,[[13.5,15.4,...WIN],[16.7,19.7,0,8],[20.6,22.5,...WIN]]],
  [12.8,41.5,12.8,D,[]],
- [0,D,12.8,D,[[1.5,5.1,...WIN],[6.4,10,...WIN]]],
+ [0,D,12.8,D,[[3.5,9.1,2,8.4]]],
  [0,0,0,D,[[19,23.6,...WIN],[33.5,37,4,8],[41.5,45,...WIN],[46,49.5,...WIN]]],
  [10.7,0,10.7,11.3,[[8,10.6,0,DOOR]]],
  [0,11.3,10.7,11.3,[]],
@@ -186,21 +345,134 @@ box(12.8,D-0.4,W,D,9.4,10,M.wall,walls);
 box(19.5,42.8,19.7,45.5,0,6.8,M.oak,walls); // front door, open
 box(0,11.3,10.7,15.6,0,8,M.soft,furn);
 box(10.9,0.2,14,6.6,0,8,M.soft,furn);
-[[0,28.6,2.1,38.5,0,3,M.soft],[0,27.2,9.8,29.3,0,3,M.soft],[9.8,27.4,12.4,30,0,6.6,M.soft],[0,27.2,9.8,28.2,4.8,7.4,M.soft],
- [6.1,31,10.1,37,0,3,M.soft],[6,30.9,10.2,37.1,3,3.15,M.oak],
+const cabinetMaterial=M.soft.clone();
+function surfaceTexture(file){
+  const texture=new THREE.TextureLoader().load('assets/materials/'+file+'.webp');
+  texture.colorSpace=THREE.SRGBColorSpace;
+  texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
+  texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+  return texture;
+}
+const woodGrain=surfaceTexture('oak-detail');
+const stoneTexture=surfaceTexture('stone-detail');
+const woodFloor=mat('#efe4ce',{map:surfaceTexture('natural-plank'),roughness:.76});
+for(const floor of [interiorFloor,diningFloor]){
+  const {position,uv}=floor.geometry.attributes;
+  for(let i=0;i<uv.count;i++){
+    uv.setXY(i,(position.getX(i)+floor.position.x)/9,(position.getZ(i)+floor.position.z)/9);
+  }
+}
+const mosaic=surfaceTexture('biscuit-mosaic');
+const bathFinish=mat('#fffaf0',{map:mosaic,roughness:.84});
+for(const [x,z,right,back] of [[14.2,13.6,W,19.2],[18.6,19.2,W,30.2]]){
+  const surface=box(x,z,right,back,.12,.135,bathFinish,furn,false);
+  const {position,uv}=surface.geometry.attributes;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)*1.5,position.getZ(i)*1.5);
+}
+const islandTop=M.oak.clone();
+islandTop.map=woodGrain;
+islandTop.bumpMap=woodGrain;
+islandTop.bumpScale=.012;
+islandTop.roughness=.5;
+[[0,28.6,2.1,38.5,0,3,cabinetMaterial],[0,27.2,9.8,29.3,0,3,cabinetMaterial],[9.8,27.4,12.4,30,0,6.6,cabinetMaterial],[0,27.2,9.8,28.2,4.8,7.4,cabinetMaterial],
+ [6.1,31,10.1,37,0,3,cabinetMaterial],[6,30.9,10.2,37.1,3,3.15,islandTop],
  [3.5,43,9,47,2.3,2.5,M.oak],[4,43.5,8.5,46.5,0,2.3,M.ink],
  [15,39,22.5,41.8,0,2.6,M.soft],[16.5,35.4,21,37.4,0,1.4,M.oak],[23.8,33,24.8,40,0,2.2,M.soft],
  [16.5,1,21.5,7.7,0,2.1,M.soft],[16.5,0.4,21.5,1,0,3.6,M.oak],[2,1,7,7.7,0,2.1,M.soft],[2,0.4,7,1,0,3.6,M.oak],
  [0.4,18,2.6,23,0,2.5,M.oak],[15,13.8,19.4,15.4,0,3,M.soft],[15,19.6,17.6,21.6,0,6,M.soft],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
 ].forEach(([a,b,c,d,h0,h1,m])=>box(a,b,c,d,h0,h1,m,furn));
-// bar stools
-for(const y of [32,34,36]){const s=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,2.6,16),M.ink);s.position.copy(P(10.9,y,1.3));s.castShadow=true;furn.add(s);}
+// Shallow reveals give the cabinet faces readable edges in raking light.
+for(let x=.15;x<9.5;x+=1.6){
+  box(x,29.3,x+1.52,29.36,.32,2.85,cabinetMaterial,furn);
+  box(x,28.2,x+1.52,28.26,4.86,7.32,cabinetMaterial,furn);
+}
+const metal=mat('#544c42',{metalness:.45,roughness:.4});
+const pendantShade=mat('#d8c3a0',{metalness:.24,roughness:.38});
+const glow=mat('#fff0d5',{emissive:'#ffd395',emissiveIntensity:.15});
+function roundDetail(x,z,height,top,bottom,depth,material){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,depth,16),material);
+  mesh.position.copy(P(x,z,height));furn.add(mesh);
+}
+for(const z of [32,34,36]){
+  roundDetail(10.95,z,2.15,.65,.60,.18,M.oak);
+  roundDetail(10.95,z,1.05,.095,.095,2.05,metal);
+  roundDetail(10.95,z,.12,.46,.52,.12,metal);
+}
+for(const z of [32.4,35.6]){
+  roundDetail(8.1,z,8.65,.022,.022,2.7,metal);
+  roundDetail(8.1,z,7.18,.16,.60,.47,pendantShade);
+  roundDetail(8.1,z,6.94,.54,.52,.035,glow);
+}
+// Kitchen concept fittings: continuous worktop, recessed basin, mixer and induction zone.
+const perimeterTop=mat('#ded7c6',{roughness:.74});
+const enamel=mat('#333933',{roughness:.24});
+box(.1,29.25,2.18,38.6,3,3.12,perimeterTop,furn);
+box(.1,27.18,9.75,29.32,3,3.12,perimeterTop,furn);
+box(.12,27.99,9.72,28.04,3.13,4.78,mat('#77805c'),furn);
+box(.42,33.7,1.83,36.05,3.12,3.15,metal,furn);
+box(.53,33.84,1.7,35.91,3.15,3.17,enamel,furn);
+const faucetPath=new THREE.CatmullRomCurve3([P(.29,34.8,3.1),P(.29,34.8,4.1),P(.55,34.8,4.32),P(.95,34.8,4.2),P(.98,34.8,3.94)]);
+furn.add(new THREE.Mesh(new THREE.TubeGeometry(faucetPath,20,.044,8,false),metal));
+box(4.1,27.51,6.6,29.02,3.12,3.18,enamel,furn);
+for(const x of [4.72,5.98])for(const z of [27.95,28.58]){
+  const ring=new THREE.Mesh(new THREE.RingGeometry(.235,.25,24),metal);
+  ring.rotation.x=-Math.PI/2;ring.position.copy(P(x,z,3.185));furn.add(ring);
+}
+for(const z of [31.15,33.12,35.09]){
+  box(10.10,z,10.16,z+1.86,.31,2.89,cabinetMaterial,furn);
+}
+const crockery=mat('#b6a891',{roughness:.82});
+const bowl=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.15,0),new THREE.Vector2(.38,.05),new THREE.Vector2(.64,.29),new THREE.Vector2(.62,.32),new THREE.Vector2(.34,.105),new THREE.Vector2(.01,.09)],36),crockery);
+bowl.position.copy(P(7.6,33.3,3.16));furn.add(bowl);
+// Exterior concept from the owner's street-view reference. Distances are illustrative.
+const exterior=new THREE.Group();
+scene.add(exterior);
+function roofWing(left,right,leftHeight,rightHeight,material){
+  const profile=new THREE.Shape();
+  profile.moveTo(left,H);
+  profile.lineTo(right,H);
+  profile.lineTo(right,rightHeight);
+  profile.lineTo(left,leftHeight);
+  profile.closePath();
+  const mass=new THREE.Mesh(new THREE.ExtrudeGeometry(profile,{depth:D,bevelEnabled:false}),material);
+  mass.position.copy(P(0,0,0));
+  mass.castShadow=true;
+  mass.receiveShadow=true;
+  exterior.add(mass);
+  const width=right-left;
+  const pitch=Math.atan2(rightHeight-leftHeight,width);
+  const cap=new THREE.Mesh(new THREE.BoxGeometry(Math.hypot(width,rightHeight-leftHeight)+.8,.42,D+1),M.ink);
+  cap.rotation.z=pitch;
+  cap.position.copy(P((left+right)/2,D/2,(leftHeight+rightHeight)/2+.2));
+  cap.castShadow=true;
+  exterior.add(cap);
+}
+roofWing(0,12.8,10.4,15.3,M.ext);
+roofWing(12.8,W,13.2,10.4,M.oak);
+// Vertical siding stops at the window head and sill.
+for(let x=.25;x<12.8;x+=.62){
+  const top=10.4+4.9*x/12.8;
+  const inWindow=x>3.4&&x<9.2;
+  box(x,D+.29,x+.04,D+.34,inWindow?8.45:0,top,M.ext,exterior);
+  if(inWindow)box(x,D+.29,x+.04,D+.34,0,1.95,M.ext,exterior);
+}
+for(const x of [3.5,6.3,9.1])box(x-.07,D+.28,x+.07,D+.4,2,8.4,M.ink,exterior);
+for(const h of [2,4.1,8.4])box(3.4,D+.28,9.2,D+.4,h-.07,h+.07,M.ink,exterior);
+// Clad the recessed entry while preserving its door and sidelight openings.
+for(const [a,b] of [[12.8,13.5],[15.4,16.7],[19.7,20.6],[22.5,W]])
+  box(a,46,b,46.08,0,H,M.oak,exterior);
+box(12.8,46,W,46.08,8,H,M.oak,exterior);
+for(const [a,b] of [[13.5,15.4],[20.6,22.5]])box(a,46,b,46.08,0,3,M.oak,exterior);
+for(const x of [16.7,19.7])box(x-.09,46,x+.09,46.2,0,8,M.ink,exterior);
+box(16.6,46,19.8,46.2,7.85,8.1,M.ink,exterior);
+box(12.86,45.75,W,50.6,.1,.42,M.oak,exterior);
+box(12.86,50.6,W,51.4,.02,.22,M.oak,exterior);
 // ceiling for the walk
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=H;ceil.visible=false;scene.add(ceil);
 
 // light
 const hemi=new THREE.HemisphereLight('#FFF8EC','#8E8573',1.1);scene.add(hemi);
-const sun=new THREE.DirectionalLight('#FFF1DC',2.2);sun.position.set(-40,70,30);sun.castShadow=true;
+const sun=new THREE.DirectionalLight('#FFF1DC',2.2);sun.position.set(-65,33,9);sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-45,right:45,top:45,bottom:-45,near:1,far:200});sun.shadow.bias=-0.0005;scene.add(sun);
 const lamps=[[18.9,48,8],[18.9,38,9],[6.4,45.5,8],[8,33,9],[12.4,18,9],[5,6,9],[19.6,6,9],[5,21,9]].map(([x,y,h])=>{const l=new THREE.PointLight('#FFC98A',0,32,1.4);l.position.copy(P(x,y,h));scene.add(l);return l;});
 const path=[17.2,18.2,19.2].map(x=>{const l=new THREE.PointLight('#FFB870',0,10,1.6);l.position.copy(P(x+(x>18?1.6:-1.6),56+(x-17.2)*2,0.6));scene.add(l);return l;});
@@ -209,7 +481,8 @@ let night=false;
 function setLight(n){
   night=n;document.body.classList.toggle('night',n);
   scene.background=new THREE.Color(n?'#1C2530':'#F1ECE3');scene.fog=new THREE.Fog(n?'#1C2530':'#F1ECE3',90,260);
-  hemi.intensity=n?0.12:1.1;sun.intensity=n?0.15:2.2;sun.color.set(n?'#8FA3C8':'#FFF1DC');
+  hemi.groundColor.set(n?'#716765':'#ddd2bf');hemi.intensity=n?.5:1.85;sun.intensity=n?0.15:2.2;sun.color.set(n?'#8FA3C8':'#FFF1DC');
+  glow.emissiveIntensity=n?2:.15;
   lamps.forEach(l=>l.intensity=n?28:0);path.forEach(l=>l.intensity=n?6:0);
   M.glass.color.set(n?'#FFD9A0':'#BFD3DA');M.glass.opacity=n?0.55:0.28;M.glass.emissive=new THREE.Color(n?'#5A3A14':'#000');
   setPressed('l-day',!n);setPressed('l-eve',n);
@@ -218,22 +491,107 @@ function setLight(n){
 // labels
 const rooms=[['Bedroom 2',5.3,5.6],['Bedroom 1',19.6,9.8],['Flex · office',5.3,21.4],['Bath 1',20.6,16.4],['Laundry',16.4,21.2],['Pantry',16.4,25.1],['Bath 2',21.8,24.7],['Hall',12.4,19],['Kitchen',4.4,33.5],['Living',19.5,33],['Dining',6.4,48.6],['Porch',18.9,48.1]];
 const labBox=document.getElementById('labels');
-const labs=rooms.map(([t,x,y])=>{const d=document.createElement('div');d.className='label';d.textContent=t;labBox.appendChild(d);return {d,v:P(x,y,0.5)};});
+// Keep only three widely separated entry points on the small plan.
+const planDestinations = new Map([['Porch', 1], ['Kitchen', 5], ['Bedroom 1', 8]]);
+const labs = rooms.map(([name, x, y]) => {
+  const destination = planDestinations.get(name);
+  const d = document.createElement(destination === undefined ? 'div' : 'button');
+  d.className = 'label';
+  d.textContent = name;
+  if (destination !== undefined) {
+    d.type = 'button';
+    d.setAttribute('aria-label', 'Enter ' + name);
+    d.onclick = () => {
+      stop = destination;
+      setMode('walk');
+      document.getElementById('route-open').focus({preventScroll:true});
+    };
+  }
+  labBox.appendChild(d);
+  return {d, v:P(x,y,.5), interactive:destination !== undefined};
+});
 
 // walkthrough stops: [title, kicker, text, from(x,y), look(x,y)]
+const conceptViews=new Map([
+  [0,['730-exterior-concept.jpg','Lincoln House at dusk','Street view of the proposed split roofline, front window and recessed porch']],
+  [1,['730-exterior-concept.jpg','The covered porch','Exterior concept showing the sheltered entrance at dusk']],
+  [2,['dining.jpg','The open living space','View across the dining table toward the kitchen and living area']],
+  [3,['living.jpg','The living room','Seating beside the tall windows in the proposed living room']],
+  [4,['dining.jpg','The dining table','Round wood table near the kitchen island']],
+  [5,['kitchen.jpg','The kitchen','Warm wood cabinetry, pale counters and an olive backsplash']]
+]);
 const stops=[
- ['From the sidewalk','Arrival','A straight path, low lights at your feet, and a recessed porch you can find from the street.',[18.2,66],[18.2,46]],
- ['The porch','Arrival','A seat beside the front door. Somewhere to set the groceries down and take your keys out.',[18.2,52.6],[18.2,44]],
+ ['From the sidewalk','Arrival','Two sloping rooflines frame the approach. The taller one rises over the dining window. The lower one shelters the wood-lined entry.',[18.2,66],[18.2,46]],
+ ['The porch','Arrival','Look back across Lincoln Street from the recessed porch. The surrounding homes and tree canopy are schematic.',[18.2,49],[16,105]],
  ['Through the front door','First view','Step inside and look left: the dining table sits in the front window.',[18.2,44.4],[4,44]],
  ['The living room','Light','Windows on two sides. Morning light comes in from one side and evening light from the other.',[22.5,44],[15,31]],
  ['The table','Gathering','Dinner in the front window, two steps from the kitchen.',[11,40],[3,48]],
- ['The kitchen','Daily life','The working drawing shows an island with bar seating. The lookbook calls for a curved peninsula. That choice is still open.',[12,39],[4,30]],
+ ['The kitchen','Daily life','Pull up a stool at the island. The proposed kitchen pairs warm wood cabinets with a pale counter and olive backsplash.',[12.1,40.8],[4.5,30.2]],
  ['The hall','Quiet','A short hall turns away from the living room, so the bedrooms stay quiet.',[12.4,30],[12.4,6]],
  ['The flex room','Room to grow','An office now, a guest room later, or a third bedroom.',[12.4,25.5],[3,20]],
  ['Bedroom 1','Rest','At the back of the house, away from the street.',[12.6,12],[21,4]]
 ];
-const dots=document.getElementById('dots');
-stops.forEach((s,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Stop '+(i+1)+': '+s[0]);b.addEventListener('click',()=>go(i));dots.appendChild(b);});
+const routeDialog=document.getElementById('tour-route');
+const routeList=document.getElementById('route-list');
+const routeMap=document.getElementById('route-map');
+// Use the same wall and door intervals as the 3D scene for the navigation plan.
+const planWalls=document.createElementNS(routeMap.namespaceURI,'path');
+const segments=[];
+for(const [x1,z1,x2,z2,openings] of spec){
+  const horizontal=z1===z2;
+  let start=horizontal?x1:z1;
+  const segment=(a,b)=>horizontal?'M'+a+' '+z1+'H'+b:'M'+x1+' '+a+'V'+b;
+  for(const [a,b,sill] of openings){
+    if(sill===0){segments.push(segment(start,a));start=b}
+  }
+  segments.push(segment(start,horizontal?x2:z2));
+}
+planWalls.setAttribute('d',segments.join(' '));
+planWalls.setAttribute('style','stroke:var(--muted);stroke-width:.42;fill:none');
+routeMap.append(planWalls);
+const routeLine=document.createElementNS(routeMap.namespaceURI,'polyline');
+routeLine.setAttribute('points',stops.map(stop=>stop[3].join(',')).join(' '));
+routeLine.setAttribute('style','fill:none;stroke:currentColor;stroke-width:.6;stroke-dasharray:1 1');
+routeMap.append(routeLine);
+const markers=stops.map(([name,,,position],index)=>{
+  const marker=document.createElementNS(routeMap.namespaceURI,'circle');
+  marker.setAttribute('cx',position[0]);
+  marker.setAttribute('cy',position[1]);
+  marker.setAttribute('stroke','currentColor');
+  marker.setAttribute('stroke-width','.4');
+  marker.setAttribute('aria-label',name);
+  marker.setAttribute('role','button');
+  marker.setAttribute('tabindex','0');
+  const selectStop=()=>{go(index);routeDialog.close()};
+  marker.onkeydown=event=>{
+    if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStop()}
+  };
+  routeMap.append(marker);
+  const item=document.createElement('li');
+  const button=document.createElement('button');
+  const number=document.createElement('span');
+  number.textContent=String(index+1).padStart(2,'0');
+  button.append(number,name);
+  button.onclick=()=>{go(index);routeDialog.close()};
+  item.append(button);
+  routeList.append(item);
+  return {marker,button};
+});
+// Use a 44px touch neighborhood; resolve crowded stops by distance to the tap.
+routeMap.addEventListener('click',event=>{
+  let nearest=-1,distance=22;
+  markers.forEach(({marker},index)=>{
+    const rect=marker.getBoundingClientRect();
+    const d=Math.hypot(event.clientX-rect.x-rect.width/2,event.clientY-rect.y-rect.height/2);
+    if(d<=distance){nearest=index;distance=d}
+  });
+  if(nearest>=0){go(nearest);routeDialog.close()}
+});
+document.getElementById('route-open').onclick=()=>{
+  routeDialog.showModal();
+  markers[stop].button.focus();
+};
+document.getElementById('route-close').onclick=()=>routeDialog.close();
 
 // modes
 let mode='plan',stop=0,tween=null,yaw=0,pitch=0;
@@ -246,28 +604,127 @@ function animate(toPos,toLook,ms,after){
     cam.position.lerpVectors(fp,toPos,k);camTarget.lerpVectors(fl,toLook,k);cam.lookAt(camTarget);
     if(k>=1){tween=null;after&&after();}};
 }
+// One line mesh keeps the schematic framing inexpensive on phones.
+const framePoints=[];
+function frameMember(x,z,h,endX,endZ,endH){
+  framePoints.push(P(x,z,h),P(endX,endZ,endH));
+}
+for(const [x,z,endX,endZ,openings] of spec){
+  const horizontal=z===endZ;
+  const start=horizontal?x:z,end=horizontal?endX:endZ;
+  frameMember(x,z,H,endX,endZ,H);
+  for(let axis=start;axis<=end;axis+=1.35){
+    const u=horizontal?axis:x,v=horizontal?z:axis;
+    const opening=openings.find(([a,b])=>axis>a&&axis<b);
+    if(opening){
+      if(opening[2]>0)frameMember(u,v,0,u,v,opening[2]);
+      frameMember(u,v,opening[3],u,v,H);
+    }else frameMember(u,v,0,u,v,H);
+  }
+}
+const framing=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(framePoints),new THREE.LineBasicMaterial({color:'#925c32'}));
+scene.add(framing);
+const buildStage=document.getElementById('build-stage');
+const kitchenTools=document.getElementById('kitchen-tools');
+const playBuild=document.getElementById('build-play');
+const stageNotes={
+  slab:'Trace the footprint from the dining window to the recessed front porch.',
+  frame:'Follow the interior walls and look for the gaps that connect adjoining rooms.',
+  shell:'Rotate toward the street to see the two roof slopes meet above the entry.',
+  cutaway:'Look down into the living spaces, then tap Walk to explore at eye level.'
+};
+let buildTimer=null;
+function pauseBuild(){
+  clearInterval(buildTimer);
+  buildTimer=null;
+  playBuild.textContent='Play sequence';
+}
+playBuild.onclick=()=>{
+  if(buildTimer!==null){pauseBuild();return}
+  const last=buildStage.length-1;
+  // Give an immediate visual response, including when resuming near the end.
+  buildStage.selectedIndex=(buildStage.selectedIndex+1)%buildStage.length;
+  updateStudy();
+  if(buildStage.selectedIndex===last)return;
+  playBuild.textContent='Pause';
+  buildTimer=setInterval(()=>{
+    buildStage.selectedIndex+=1;
+    updateStudy();
+    if(buildStage.selectedIndex===last)pauseBuild();
+  },3200);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseBuild()});
+document.getElementById('immersive').addEventListener('click',pauseBuild);
+function updateStudy(){
+  const model=mode==='model';
+  streetContext.visible=mode==='walk';
+  document.getElementById('build-tools').hidden=!model;
+  kitchenTools.hidden=mode!=='walk'||stop!==5;
+  document.getElementById('view-impression').hidden=mode!=='walk'||!conceptViews.has(stop);
+  document.getElementById('counter-tools').hidden=kitchenTools.hidden;
+  walls.visible=!model||!['slab','frame'].includes(buildStage.value);
+  exterior.visible=mode==='walk'||(model&&buildStage.value==='shell');
+  framing.visible=model&&buildStage.value==='frame';
+  const floorMaterial=model&&!walls.visible?M.conc:woodFloor;
+  interiorFloor.material=diningFloor.material=floorMaterial;
+  if(model){
+    const index=buildStage.selectedIndex;
+    story('Construction concept', (index+1)+' / '+buildStage.length+' · '+buildStage.options[index].text,stageNotes[buildStage.value]);
+  }
+}
+buildStage.onchange=()=>{pauseBuild();updateStudy()};
+document.getElementById('cabinet').onchange=event=>{
+  cabinetMaterial.color.set(event.target.value);
+  cabinetMaterial.map=event.target.selectedIndex===1?woodGrain:null;
+  cabinetMaterial.needsUpdate=true;
+  finish.value=0;
+};
+document.getElementById('counter').onchange=event=>{
+  const surface=event.target.value;
+  islandTop.color.set({oak:'#C9A77C',chalk:'#ded7c6',slate:'#74736d'}[surface]);
+  islandTop.map=surface==='oak'?woodGrain:surface==='chalk'?stoneTexture:null;
+  islandTop.bumpMap=islandTop.map;
+  islandTop.roughness={oak:.5,chalk:.83,slate:.74}[surface];
+  islandTop.needsUpdate=true;
+  finish.value=0;
+};
 let wallScale=0.02,wallGoal=0.02;
 function setMode(m){
+  pauseBuild();
+  movement=0;
+  document.body.classList.toggle('walking',m==='walk');
   mode=m;['plan','model','walk'].forEach(x=>setPressed('m-'+x,x===m));
   const head=document.getElementById('headline'),nav=document.getElementById('walknav');
-  ceil.visible=m==='walk';nav.hidden=m!=='walk';controls.enabled=m!=='walk';
+  exterior.visible=m==='walk';ceil.visible=m==='walk';nav.hidden=m!=='walk';controls.enabled=m!=='walk';
   if(m==='plan'){wallGoal=0.02;head.textContent='It starts as a floor plan.';cam.fov=40;
-    story('Step 1 of 3','A 1,200 sq ft working drawing','Two bedrooms plus a flex room, two baths, a covered porch. Tap Model to raise the walls.');
+    story('Step 1 of 3','A 1,200 sq ft working drawing','Enter the porch, kitchen or bedroom from the plan. Choose Model to see how the house takes shape.');
     animate(new THREE.Vector3(0,92,8),new THREE.Vector3(0,0,2),1400,()=>controls.target.copy(camTarget));}
   if(m==='model'){wallGoal=1;head.textContent='Then it becomes a house.';cam.fov=40;
     story('Step 2 of 3','25 feet wide, 50 feet deep','Ten-foot walls, real window openings, the porch tucked into the front corner. Drag to turn it around. Tap Walk to go inside.');
     animate(new THREE.Vector3(34,46,62),new THREE.Vector3(0,2,2),1600,()=>controls.target.copy(camTarget));}
-  if(m==='walk'){wallGoal=1;head.textContent='Now walk through it.';cam.fov=68;go(0,true);}
+  if(m==='walk'){wallGoal=1;head.textContent='Now walk through it.';cam.fov=68;go(stop,true);}
+  updateStudy();
   cam.updateProjectionMatrix();
 }
 function story(k,t,p){document.getElementById('kicker').textContent=k;document.getElementById('title').textContent=t;document.getElementById('text').textContent=p;}
 function go(i,first){
-  stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=0;
+  movement=0;stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=stop===5?-.13:0;
+  document.getElementById('progress').textContent=(stop+1)+'/'+stops.length;
+  updateStudy();
   const [t,k,p,f,l]=stops[stop];
   story('Step 3 of 3 · '+k+' · '+(stop+1)+'/'+stops.length,t,p);
-  [...dots.children].forEach((b,j)=>b.setAttribute('aria-current',String(j===stop)));
+  markers.forEach(({marker,button},index)=>{
+    const current=index===stop;
+    button.setAttribute('aria-current',String(current));
+    marker.setAttribute('fill',current?'currentColor':'var(--paper)');
+    marker.setAttribute('r',current?'1.5':'.85');
+  });
   document.getElementById('prev').disabled=stop===0;document.getElementById('next').textContent=stop===stops.length-1?'Start over':'Next';
-  animate(P(f[0],f[1],EYE),P(l[0],l[1],EYE-0.4),first?2000:1700);
+  // Step back on narrow screens so both roof edges fit the arrival view.
+  const arrivalDistance=Math.max(22,15/(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.aspect));
+  const eye=stop===0?P(W/2,D+arrivalDistance,EYE):P(f[0],f[1],EYE);
+  const target=stop===0?P(W/2,D,7.4):P(l[0],l[1],EYE-.4);
+  animate(eye,target,first?2000:1700);
 }
 document.getElementById('m-plan').onclick=()=>setMode('plan');
 document.getElementById('m-model').onclick=()=>setMode('model');
@@ -276,30 +733,98 @@ document.getElementById('l-day').onclick=()=>setLight(false);
 document.getElementById('l-eve').onclick=()=>setLight(true);
 document.getElementById('prev').onclick=()=>go(stop-1);
 document.getElementById('next').onclick=()=>go(stop===stops.length-1?0:stop+1);
-addEventListener('keydown',e=>{if(mode!=='walk')return;if(e.key==='ArrowRight')go(stop+1);if(e.key==='ArrowLeft')go(stop-1);});
+addEventListener('keydown',e=>{if(mode!=='walk'||routeDialog.open||impression.open||e.target.tagName==='SELECT'||e.target===finish)return;if(e.key==='ArrowRight')go(stop+1);if(e.key==='ArrowLeft')go(stop-1);});
 // drag to look around while walking
 let drag=null;
-renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'&&!tween)drag={x:e.clientX,y:e.clientY,yaw,pitch};});
-addEventListener('pointermove',e=>{if(!drag)return;yaw=drag.yaw-(e.clientX-drag.x)*0.005;pitch=Math.max(-0.6,Math.min(0.6,drag.pitch-(e.clientY-drag.y)*0.004));});
-addEventListener('pointerup',()=>drag=null);
+renderer.domElement.addEventListener('pointerdown',e=>{if(mode==='walk'&&!tween)drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw=drag.yaw-(e.clientX-drag.x)*0.005;pitch=Math.max(-0.6,Math.min(0.6,drag.pitch-(e.clientY-drag.y)*0.004));});
+addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)drag=null});
+addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null});
 
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 
+// Build walkable boundaries from the same walls, openings and furniture as the model.
+const obstacles=[...walls.children,...furn.children].filter(mesh=>mesh.isMesh).map(mesh=>new THREE.Box3().setFromObject(mesh)).filter(bounds=>bounds.max.y>1 && bounds.min.y<5);
+function clearAt(x,z){
+  return Math.abs(x)<70 && Math.abs(z)<130 && !obstacles.some(b=>
+    x>b.min.x-.28 && x<b.max.x+.28 && z>b.min.z-.28 && z<b.max.z+.28);
+}
+let movement=0,lastFrame=0;
+function step(distance){
+  const bearing=Math.atan2(camTarget.x-cam.position.x,camTarget.z-cam.position.z)+yaw;
+  const dx=Math.sin(bearing)*distance,dz=Math.cos(bearing)*distance;
+  if(clearAt(cam.position.x+dx,cam.position.z)){cam.position.x+=dx;camTarget.x+=dx}
+  if(clearAt(cam.position.x,cam.position.z+dz)){cam.position.z+=dz;camTarget.z+=dz}
+}
+for(const button of document.querySelectorAll('[data-step]')){
+  button.onpointerdown=e=>{button.setPointerCapture(e.pointerId);movement=Number(button.dataset.step)};
+  button.onlostpointercapture=()=>movement=0;
+  button.onclick=e=>{if(!e.detail && !tween)step(Number(button.dataset.step)*.5)};
+}
+addEventListener('keydown',event=>{
+  if(mode==='walk'&&!routeDialog.open&&!impression.open&&event.target.tagName!=='SELECT'&&event.target!==finish&&['w','s','ArrowUp','ArrowDown'].includes(event.key)){
+    event.preventDefault();movement=['w','ArrowUp'].includes(event.key)?1:-1;
+  }
+});
+addEventListener('keyup',event=>{if(['w','s','ArrowUp','ArrowDown'].includes(event.key))movement=0});
+addEventListener('blur',()=>movement=0);
+const finish=document.getElementById('finish');
+const neutral=new THREE.MeshStandardMaterial({color:'#d2cec7',roughness:1,side:THREE.DoubleSide});
 const tmp=new THREE.Vector3();
 renderer.setAnimationLoop(t=>{
-  wallScale+=(wallGoal-wallScale)*(reduce?1:0.06);walls.scale.y=wallScale;furn.visible=wallScale>0.5;glassG.visible=wallScale>0.9;
+  if(impression.open)return;
+  const dt=Math.min(.05,(t-lastFrame)/1000);lastFrame=t;
+  if(movement && !tween && mode==='walk' && !routeDialog.open)step(movement*dt*4.5);
+  wallScale+=(wallGoal-wallScale)*(reduce?1:0.06);walls.scale.y=wallScale;furn.visible=wallScale>0.5 && walls.visible;glassG.visible=wallScale>0.9;
   if(tween)tween(t);
   else if(mode==='walk'){const dir=camTarget.clone().sub(cam.position);const base=Math.atan2(dir.x,dir.z);
     tmp.set(Math.sin(base+yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(base+yaw)*Math.cos(pitch)).add(cam.position);cam.lookAt(tmp);}
   else controls.update();
-  const showLab=mode!=='walk'&&!tween;const w=stage.clientWidth,h=stage.clientHeight;
+  const showLab=mode!=='walk'&&!tween&&(mode!=='model'||buildStage.value==='cutaway');const w=stage.clientWidth,h=stage.clientHeight;
   for(const l of labs){tmp.copy(l.v);tmp.y=mode==='model'?0.5:0.5;tmp.project(cam);
-    l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h)+'px';l.d.style.opacity=showLab&&tmp.z<1?1:0;}
-  renderer.render(scene,cam);
+    l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h)+'px';const visible=showLab && tmp.z<1;
+    l.d.style.visibility=visible?'visible':'hidden';
+    if(l.interactive)l.d.disabled=mode!=='plan';}
+  const fraction=Number(finish.value)/100;
+  if(fraction<1)renderer.render(scene,cam);
+  if(fraction>0){
+    // Both passes share a camera. Keep the material pass single-pass at the default.
+    renderer.setScissor(0,0,Math.ceil(w*fraction),h);
+    renderer.setScissorTest(true);
+    scene.overrideMaterial=neutral;
+    renderer.render(scene,cam);
+    scene.overrideMaterial=null;
+    renderer.setScissorTest(false);
+  }
 });
 cam.position.set(0,92,8);camTarget.set(0,0,2);cam.lookAt(camTarget);controls.target.copy(camTarget);
-setLight(false);setMode('plan');
+for(const id of ['cabinet','counter'])document.getElementById(id).dispatchEvent(new Event('change'));
+const impression=document.getElementById('impression');
+function openConcept(index){
+  const [file,title,alt]=conceptViews.get(index);
+  const image=impression.querySelector('img');
+  image.src='assets/'+file;
+  image.alt=alt;
+  document.getElementById('impression-title').textContent=title;
+  impression.showModal();
+}
+document.getElementById('view-impression').onclick=()=>openConcept(stop);
+document.getElementById('explore-kitchen').onclick=()=>impression.close();
+if(location.hash==='#kitchen-design')openConcept(5);
+setLight(false);if(location.hash==='#build')buildStage.value='slab';
+if(location.hash.startsWith('#kitchen'))stop=5;
+setMode(location.hash==='#build'?'model':['#walk','#kitchen','#kitchen-design'].includes(location.hash)?'walk':'plan');
+}
+try {
+  const [three, controls] = await Promise.all([
+    import('./vendor/three-r160/three.module.js'),
+    import('./vendor/three-r160/OrbitControls.js')
+  ]);
+  startWalkthrough(three, controls.OrbitControls);
+} catch (error) {
+  console.error('The walkthrough could not start.', error);
+  showStaticView();
 }
 </script>
 </body>

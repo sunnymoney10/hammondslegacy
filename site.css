@@ -1,0 +1,105 @@
+@import url("tokens.css");
+:root{--edge:max(clamp(20px,5vw,68px),calc((100vw - 1220px)/2));--surface:#faf8f4}
+body{font-family:var(--font-sans);background:var(--surface);color:var(--ink);margin:0}
+.site-bar{position:relative;z-index:10;max-width:none;margin:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:4px var(--edge);background:var(--surface);border:0;border-bottom:1px solid var(--rule)}
+.site-bar a,.site-bar summary{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:none;font:500 15px var(--font-sans)}
+.site-bar .brand img{width:162px;height:auto;display:block}
+.site-bar nav{display:flex;align-items:center;gap:clamp(12px,2vw,30px);margin:0}
+.site-bar nav a{border:0;padding:0}.site-bar summary{list-style:none;cursor:pointer;gap:8px}.site-bar summary::-webkit-details-marker{display:none}
+.site-bar summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg)}
+.site-bar details[open] summary::after{transform:rotate(225deg)}.site-bar details{display:none}
+.site-bar a:hover,.site-bar summary:hover{color:var(--heirloom)}
+.site-bar :focus-visible,.cta:focus-visible{outline:2px solid var(--heirloom);outline-offset:3px}
+.editorial main>section,.editorial footer{padding:clamp(38px,6vw,80px) var(--edge)}
+.editorial h1,.editorial h2,.editorial h3{letter-spacing:-.045em;text-wrap:balance}
+.editorial h2{font-size:clamp(2.25rem,4.5vw,4.2rem)}.editorial h3{font-size:clamp(1.55rem,2.5vw,2.25rem)}
+.editorial small{font-size:.83rem;letter-spacing:.065em}.editorial p{line-height:1.55}
+.cta,.editorial .cta{display:inline-flex;justify-content:center;align-items:center;min-height:46px;background:var(--heirloom);color:white;padding:10px 22px;text-decoration:none;border-radius:8px;font-weight:500}
+.editorial .clay{background:#eee9df}.editorial .tile,.editorial .record{padding-top:20px}
+.home main>.hero{display:grid;grid-template-columns:.85fr 1.35fr;align-items:center;gap:clamp(24px,5vw,76px);min-height:auto;padding-block:clamp(28px,5vw,72px)}
+.home .hero h1{font-size:clamp(4rem,7.6vw,7.5rem);line-height:.94;font-style:normal}
+.home .hero p{font-size:clamp(1.1rem,2vw,1.5rem);margin:18px 0 25px}
+.hero figure{margin:0}.hero figure img{display:block;width:100%;aspect-ratio:1.45;object-fit:cover;border-radius:12px}
+.hero figcaption{font-size:.85rem;color:var(--ink-muted);margin-top:7px}
+.home #homes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(18px,5vw,70px);align-items:center}
+.home #homes h2{margin-bottom:0}.home #homes .cta{margin:4px 0}
+.wilson main>section:first-child h1{font-size:clamp(3rem,7.4vw,7rem);font-style:normal;max-width:16ch}
+.wilson .controls :is(input,select){border:1px solid var(--rule);border-radius:8px;min-height:46px;max-width:100%}
+@media(max-width:760px){
+ .site-bar>nav{display:none}.site-bar details{display:block}.site-bar details nav{position:absolute;top:100%;left:0;right:0;display:grid;grid-template-columns:1fr 1fr;padding:12px var(--edge) 18px;gap:0 16px;background:var(--surface);border-bottom:1px solid var(--rule);box-shadow:0 8px 18px #1c253014}
+ .home main>.hero,.home #homes{grid-template-columns:1fr}
+ .home .hero h1{font-size:clamp(3.5rem,12vw,5.7rem);margin:10px 0}.home .hero p{margin:8px 0 18px}
+ .hero figure img{aspect-ratio:1.8}.home #homes{gap:5px}
+}
+
+/* Shared destinations and property resources */
+.site-bar a[aria-current=page]{color:var(--heirloom);text-decoration:underline;text-underline-offset:6px}
+footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;padding:28px var(--edge);border-top:1px solid var(--rule);background:var(--surface);color:var(--ink-muted);font:400 .95rem/1.5 var(--font-sans)}
+.site-end a,.folio main a,.section-link{color:inherit;text-underline-offset:5px}.site-end img{display:block}.site-end span{margin-right:auto}
+.folio *{box-sizing:border-box}.folio main{margin:0 var(--edge);padding-bottom:clamp(40px,6vw,84px)}
+.folio-lead{padding:clamp(36px,6vw,84px) 0 clamp(24px,4vw,52px);border-bottom:1px solid var(--rule)}
+.folio h1,.folio h2{font:400 clamp(2.1rem,4vw,3.8rem)/1.04 var(--font-serif);letter-spacing:-.045em;margin:12px 0;text-wrap:balance}
+.folio h1{font-size:clamp(3.15rem,7.5vw,7rem);max-width:18ch}
+.folio p{line-height:1.6;max-width:63ch}.folio-lead>p:last-child{font-size:clamp(1.1rem,2vw,1.45rem);margin-bottom:0}
+.folio .overline{font-weight:500;font-size:.86rem;letter-spacing:.07em;color:var(--heirloom);margin:0}
+.feature,.worksheet{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(24px,6vw,96px);padding-top:clamp(28px,5vw,64px)}
+.feature figure{margin:0}.feature figure img,.heritage-mark{display:block;width:100%;aspect-ratio:1.4;object-fit:cover;border-radius:10px}
+.feature figcaption,.fine{color:var(--ink-muted);font-size:.92rem;margin-top:8px}.heritage-mark{display:grid;place-items:center;background:var(--clay)}
+.feature summary{padding:14px 0;cursor:pointer;font-weight:500}.feature details{border-bottom:1px solid var(--rule)}.feature details+a{display:inline-block;margin-top:24px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field-grid label{display:grid;align-content:end;gap:6px}.field-grid input{font:inherit;width:100%;min-width:0;min-height:46px;padding:8px;border:1px solid var(--ink-muted);border-radius:6px;background:white;color:var(--ink)}
+.field-grid input:invalid{border-color:var(--heirloom)}.estimate{background:var(--ink);color:var(--limewash);border-radius:12px;padding:clamp(20px,4vw,48px)}.estimate .overline{color:var(--porchlight)}.estimate output{font:400 clamp(3rem,6vw,5rem) var(--font-serif)}.estimate dl{display:grid;grid-template-columns:1fr auto;gap:10px;border-top:1px solid #ffffff55;padding-top:16px}.estimate dd{margin:0}
+.skip{position:fixed;left:12px;top:-100px;background:white;padding:12px;z-index:30}.skip:focus{top:8px}
+@media(max-width:760px){.feature,.worksheet{grid-template-columns:1fr}.worksheet .estimate{grid-row:1}.site-end span{flex-basis:100%}.field-grid{gap:12px}.heritage-mark{aspect-ratio:2.6}}
+.estimate-link{display:none}@media(max-width:760px){.estimate-link{display:inline-flex;align-items:center;min-height:44px;margin-top:10px}}
+
+/* The home begins with the proposed residence, followed by ways to explore it. */
+.home main>.arrival{padding:0;display:grid;position:relative;background:var(--ink);color:white;isolation:isolate}
+.arrival figure,.arrival-copy{grid-area:1 / 1}.arrival figure{position:relative;margin:0}
+.arrival figure img{width:100%;height:clamp(410px,44vw,680px);display:block;object-fit:cover;object-position:50% 55%}
+.arrival figure::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,20,25,.88),rgba(12,20,25,.66) 23%,transparent 59%)}
+.arrival-copy{align-self:center;padding:38px var(--edge);position:relative;width:fit-content;max-width:100%}
+.arrival-copy h1{font-size:clamp(4.3rem,7.4vw,8rem);line-height:1;margin:.15em 0}
+.arrival-copy p{max-width:29ch;font-size:1.18rem}.arrival-copy small{color:#fff}.arrival-copy .cta{background:var(--limewash);color:var(--ink)}
+.image-credit{position:absolute;right:16px;bottom:12px;padding:4px 9px;background:#18212aeb;color:white;border-radius:4px;font-size:.81rem}
+.home main>.residence-strip{background:var(--clay)}.residence-strip a{display:inline-flex;align-items:center;min-height:44px;margin-right:18px}
+.daily-study,.buyer-paths,.home-notes{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:clamp(24px,6vw,88px)}
+.daily-study figure{margin:0}.daily-study img{display:block;width:100%;aspect-ratio:1.5;object-fit:cover}.daily-study figcaption{font-size:.85rem;color:var(--ink-muted);margin-top:6px}
+.daily-study details{margin-top:20px;border-top:1px solid var(--rule)}.daily-study summary,.buyer-questions summary{cursor:pointer;padding:14px 0;font-weight:500}
+.buyer-paths{align-items:start;background:var(--ink);color:var(--limewash)}.buyer-paths small{color:var(--porchlight)}.home-notes{align-items:start}
+.buyer-questions{display:grid;grid-template-columns:1fr 1.6fr;gap:24px;margin:48px 0 20px;padding-top:32px;border-top:1px solid var(--rule)}
+.buyer-questions details{border-bottom:1px solid var(--rule);padding-bottom:4px}.buyer-questions a{color:var(--heirloom);display:inline-block;padding:8px 0}
+.worksheet fieldset{margin:24px 0;padding:12px 0;border:0;border-top:1px solid var(--rule);min-width:0}
+.worksheet legend{padding:0 12px 0 0;font-weight:600}.estimate .cash{padding-top:18px;border-top:1px solid #ffffff55}
+.cash strong{font:400 2.3rem var(--font-serif)}.cash p,.estimate #note{font-size:.92rem}
+#results button{justify-self:start;font:inherit;cursor:pointer;min-height:44px;border:1px solid var(--rule);border-radius:5px;background:var(--surface);padding:6px 14px}
+@media(max-width:760px){
+ .arrival figure,.arrival-copy{grid-area:auto}.arrival figure img{height:auto;aspect-ratio:1.65;object-fit:cover}
+ .arrival figure::after{display:none}.arrival-copy{padding:20px var(--edge) 28px}.arrival-copy h1{font-size:clamp(3.5rem,12vw,5rem)}.arrival-copy p{margin:6px 0 16px;max-width:100%}
+ .image-credit{bottom:auto;top:10px;right:10px}.daily-study,.buyer-paths,.home-notes,.buyer-questions{grid-template-columns:1fr}
+}
+
+/* Title, plate and caption share the same alignment across the home and residence. */
+.home main>.frontispiece{background:var(--surface);padding:clamp(22px,3.2vw,48px) var(--edge) 0}
+.front-title{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;align-items:end;margin-bottom:clamp(20px,3vw,42px)}
+.front-title h1{font:400 clamp(4rem,8.8vw,9rem)/.94 var(--font-serif);letter-spacing:-.065em;margin:10px 0 0}
+.front-intro{justify-self:end;max-width:36ch}.front-intro p{font-size:1.1rem;margin:0 0 12px}
+.frontispiece .residence-view#homes{display:block;margin:0;border-radius:12px;overflow:hidden;background:var(--ink);color:var(--limewash)}
+.residence-view>img{width:100%;height:clamp(290px,39vw,580px);object-fit:cover;object-position:center 53%;display:block}
+.residence-view figcaption,.front-links,.view-navigation{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.residence-view figcaption{padding:18px clamp(18px,3vw,38px)}
+.residence-view figcaption small{color:var(--clay);font-size:.8rem}.residence-view figcaption h2{font-size:clamp(1.9rem,3vw,3rem);margin:5px 0 0}
+.view-navigation{font-size:.9rem}.view-navigation [role=group]:not([hidden]){display:flex;padding:3px;border:1px solid #aaa8a1;border-radius:30px}
+.view-navigation button{font:inherit;min-height:44px;padding:0 18px;border:0;border-radius:30px;background:transparent;color:inherit;cursor:pointer}
+.view-navigation button[aria-pressed=true]{background:var(--limewash);color:var(--ink)}.view-navigation :focus-visible{outline:2px solid var(--porchlight);outline-offset:1px}
+.front-links{font-size:.94rem;color:var(--ink-muted);padding:6px 0 12px}.front-links a{display:inline-flex;align-items:center;min-height:44px;margin-left:20px;color:var(--ink)}
+.residence-page main{max-width:none;padding:clamp(22px,4vw,62px) var(--edge)}
+.residence-page article figure img{border-radius:10px}.residence-facts{border-block:1px solid var(--rule);margin-top:clamp(24px,4vw,54px);padding:24px 0;display:grid;grid-template-columns:1fr 2fr;align-items:center;gap:12px}
+.residence-facts dl{display:grid;grid-template-columns:1.35fr 1fr .75fr;gap:16px;margin:0}
+.residence-facts dt{color:var(--ink-muted);font-size:.94rem}.residence-facts dd{font:400 clamp(1.35rem,2.6vw,2.4rem) var(--font-serif);margin:4px 0 0}
+@media(max-width:760px){
+ .front-title{display:block}.front-title h1{font-size:clamp(3.8rem,14vw,6.5rem)}.front-intro{margin-top:12px;max-width:38ch}.front-intro p{font-size:1rem;margin-bottom:12px}
+ .residence-view>img{height:auto;aspect-ratio:1.55}.residence-view figcaption{display:grid;gap:12px}
+ .view-navigation{gap:8px;flex-wrap:wrap}.view-navigation button{padding:0 12px}
+ .front-links{flex-wrap:wrap;gap:0 12px}.front-links a{margin:0 14px 0 0}
+ .residence-facts{grid-template-columns:1fr}.residence-facts dl{gap:8px}.residence-facts dd{font-size:1.22rem}
+}
