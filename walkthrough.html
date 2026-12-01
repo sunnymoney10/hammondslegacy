@@ -376,7 +376,6 @@ islandTop.bumpScale=.012;
 islandTop.roughness=.5;
 [[0,28.6,2.1,38.5,0,3,cabinetMaterial],[0,27.2,9.8,29.3,0,3,cabinetMaterial],[9.8,27.4,12.4,30,0,6.6,cabinetMaterial],[0,27.2,9.8,28.2,4.8,7.4,cabinetMaterial],
  [6.1,31,10.1,37,0,3,cabinetMaterial],[6,30.9,10.2,37.1,3,3.15,islandTop],
- [3.5,43,9,47,2.3,2.5,M.oak],[4,43.5,8.5,46.5,0,2.3,M.ink],
  [15,39,22.5,41.8,0,2.6,M.soft],[16.5,35.4,21,37.4,0,1.4,M.oak],[23.8,33,24.8,40,0,2.2,M.soft],
  [16.5,1,21.5,7.7,0,2.1,M.soft],[16.5,0.4,21.5,1,0,3.6,M.oak],[2,1,7,7.7,0,2.1,M.soft],[2,0.4,7,1,0,3.6,M.oak],
  [0.4,18,2.6,23,0,2.5,M.oak],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
@@ -392,6 +391,41 @@ const glow=mat('#fff0d5',{emissive:'#ffd395',emissiveIntensity:.15});
 function roundDetail(x,z,height,top,bottom,depth,material){
   const mesh=new THREE.Mesh(new THREE.CylinderGeometry(top,bottom,depth,16),material);
   mesh.position.copy(P(x,z,height));furn.add(mesh);
+}
+// Dining concept: a walnut disc above a reeded drum and four curved-back chairs.
+const walnut=mat('#936640',{map:woodGrain,roughness:.63});
+const cane=mat('#c7a77c',{roughness:.94});
+const diningX=6.25,diningZ=45;
+function diningCylinder(radius,height,x,y,z,material){
+  const mesh=new THREE.Mesh(new THREE.CylinderGeometry(radius,radius,height,64),material);
+  mesh.position.copy(P(x,z,y));mesh.castShadow=true;mesh.receiveShadow=true;furn.add(mesh);
+}
+diningCylinder(2.25,.16,diningX,2.58,diningZ,walnut);
+diningCylinder(.87,2.38,diningX,1.31,diningZ,walnut);
+const reeds=new THREE.InstancedMesh(new THREE.CylinderGeometry(.058,.058,2.34,8),walnut,64);
+const transform=new THREE.Matrix4();
+for(let i=0;i<reeds.count;i++){
+  const angle=i*2*Math.PI/reeds.count;
+  reeds.setMatrixAt(i,transform.makeTranslation(diningX-W/2+.87*Math.cos(angle),1.31,diningZ-D/2+.87*Math.sin(angle)));
+}
+furn.add(reeds);
+for(let i=0;i<4;i++){
+  const angle=i*Math.PI/2+.37;
+  const radial=2.58;
+  const chair=new THREE.Group();
+  chair.position.copy(P(diningX+radial*Math.sin(angle),diningZ+radial*Math.cos(angle)));
+  chair.rotation.y=angle;
+  const seat=new THREE.Mesh(new THREE.CylinderGeometry(.72,.7,.14,32),cane);
+  seat.position.y=1.54;chair.add(seat);
+  for(const side of [-1,1])for(const back of [-1,1]){
+    const height=back===1?2.76:1.43;
+    const leg=new THREE.Mesh(new THREE.CylinderGeometry(.069,.052,height,10),walnut);
+    leg.position.set(side*.5,.12+height/2,back*.48);chair.add(leg);
+  }
+  const rail=new THREE.CatmullRomCurve3([[-.73,2.65,.1],[-.55,2.87,.5],[0,2.94,.72],[.55,2.87,.5],[.73,2.65,.1]].map(coords=>new THREE.Vector3(...coords)));
+  chair.add(new THREE.Mesh(new THREE.TubeGeometry(rail,28,.10,10,false),walnut));
+  chair.traverse(part=>part.castShadow=true);
+  furn.add(chair);
 }
 for(const z of [32,34,36]){
   roundDetail(10.95,z,2.15,.65,.60,.18,M.oak);
@@ -549,7 +583,7 @@ const stops=[
  ['The porch','Arrival','The entry opens straight into the living space.',[18.2,50],[18.2,36]],
  ['Through the front door','First view','Step inside and look left: the dining table sits in the front window.',[18.1,44],[11.5,37]],
  ['The living room','Light','Windows on two sides. Morning light comes in from one side and evening light from the other.',[17,42.7],[20,36]],
- ['The table','Gathering','Dinner in the front window, two steps from the kitchen.',[11,40],[3,48]],
+ ['The table','Gathering','Dinner in the front window, two steps from the kitchen.',[10.8,37.9],[6.25,45]],
  ['The kitchen','Daily life','Pull up a stool at the island. The proposed kitchen pairs warm wood cabinets with a pale counter and olive backsplash.',[12.1,40.8],[4.5,30.2]],
  ['The hall','Quiet','A short hall turns away from the living room, so the bedrooms stay quiet.',[12.4,30],[12.4,6]],
  ['The flex room','Room to grow','An office now, a guest room later, or a third bedroom.',[9,25],[4,20]],
@@ -736,7 +770,7 @@ function setMode(m){
 function story(k,t,p){document.getElementById('kicker').textContent=k;document.getElementById('title').textContent=t;document.getElementById('text').textContent=p;}
 function go(i,first){
   const previous=stop;
-  movement=0;stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=stop>=9?-.23:stop>=2?-.12:0;
+  movement=0;stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=stop===4?-.31:stop>=9?-.23:stop>=2?-.12:0;
   document.getElementById('progress').textContent=(stop+1)+'/'+stops.length;
   updateStudy();
   const [t,k,p,f,l]=stops[stop];
@@ -846,8 +880,9 @@ document.getElementById('view-impression').onclick=()=>openConcept(stop);
 document.getElementById('explore-kitchen').onclick=()=>impression.close();
 if(location.hash==='#kitchen-design')openConcept(5);
 setLight(false);if(location.hash==='#build')buildStage.value='slab';
+if(location.hash==='#dining')stop=4;
 if(location.hash.startsWith('#kitchen'))stop=5;
-setMode(location.hash==='#build'?'model':['#walk','#kitchen','#kitchen-design'].includes(location.hash)?'walk':'plan');
+setMode(location.hash==='#build'?'model':['#walk','#dining','#kitchen','#kitchen-design'].includes(location.hash)?'walk':'plan');
 }
 try {
   const [three, controls] = await Promise.all([
