@@ -164,13 +164,30 @@ button.label:enabled{pointer-events:auto;border-radius:18px;padding:6px 10px;bac
 button.label:enabled::before{content:"";position:absolute;inset:50% 0 auto;height:44px;transform:translateY(-50%)}
 button.label:enabled:focus-visible{outline:3px solid var(--ox);outline-offset:3px}
 .house-link{min-height:44px}
+#rooms-open{border:0;border-bottom:2px solid var(--ox);border-radius:0;padding:0 8px;min-height:44px;color:inherit}
+.walking #rooms-open{display:none}
+@media(max-width:700px),(max-height:500px){
+ .panel .row,.panel .story,.panel .seg{border:0;border-radius:0;box-shadow:none;backdrop-filter:none;background:transparent}
+ .panel{background:var(--paper);border-top:1px solid var(--rule)}
+ .night .panel{background:var(--ink)}
+ .panel .seg button,.panel .btn{border-radius:4px;letter-spacing:0;text-transform:none}
+ .panel .seg button{background:transparent;color:inherit;border:0}
+ .panel .seg button[aria-pressed=true]{background:transparent;color:inherit;box-shadow:inset 0 -2px currentColor}
+ .panel .study-tools{padding:0;gap:4px}
+ #build-play{background:transparent;color:inherit;border:0;text-decoration:underline}
+ #build-stage{border-radius:4px}
+ .route-body{display:block}
+ .route-body figure{display:none}
+ #route-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #tour-route{border-radius:8px}
+}
 </style>
 </head>
 <body>
 <div id="stage" aria-label="3D model of No. 01, 730 Lincoln Street" role="img"></div>
 <div class="folio"><span style="display:flex;align-items:center;gap:8px"><img src="hl-mark.svg" width="18" height="18" alt=""><a href="lincoln-house.html" class="house-link">Lincoln House overview</a></span><span>Wilson, NC · Concept study</span></div>
 <div class="head"><p class="num">No. 01</p><p class="line" id="headline">It starts as a floor plan.</p></div>
-<div id="labels"></div><button id="immersive" class="glass-toggle" aria-pressed="false">Hide UI</button>
+<button id="immersive" class="glass-toggle" aria-pressed="false">Hide UI</button>
 <div id="walk-pad" role="group" aria-label="Hold to move, drag the scene to look around"><button class="glass-toggle" data-step="1">Forward</button><button class="glass-toggle" data-step="-1">Back up</button></div>
 <section class="panel" aria-label="Controls">
   <div class="row">
@@ -183,8 +200,8 @@ button.label:enabled:focus-visible{outline:3px solid var(--ox);outline-offset:3p
   </div>
   <div class="story">
     <span class="kicker" id="kicker">Step 1 of 3</span>
-    <div class="story-top"><h2 id="title">A 1,200 sq ft working drawing</h2><button id="details" aria-label="Expand scene details" aria-expanded="false">⌃</button></div>
-    <p id="text">Enter the porch, kitchen or bedroom from the plan. Choose Model to see how the house takes shape.</p>
+    <div class="story-top"><button id="rooms-open" class="btn" aria-haspopup="dialog" aria-controls="tour-route">Rooms</button><h2 id="title">A 1,200 sq ft working drawing</h2><button id="details" aria-label="Expand scene details" aria-expanded="false">⌃</button></div>
+    <p id="text">Choose Rooms to enter the house. Choose Model to see how the house takes shape.</p>
     <div class="nav" id="walknav" hidden>
       <button class="btn" id="route-open" aria-haspopup="dialog" aria-controls="tour-route">Stops <span id="progress"></span></button>
 
@@ -545,29 +562,6 @@ function setLight(n){
   setPressed('l-day',!n);setPressed('l-eve',n);
 }
 
-// labels
-const rooms=[['Bedroom 2',5.3,5.6],['Bedroom 1',19.6,9.8],['Flex · office',5.3,21.4],['Bath 1',20.6,16.4],['Laundry',16.4,21.2],['Pantry',16.4,25.1],['Bath 2',21.8,24.7],['Hall',12.4,19],['Kitchen',4.4,33.5],['Living',19.5,33],['Dining',6.4,48.6],['Porch',18.9,48.1]];
-const labBox=document.getElementById('labels');
-// Keep only three widely separated entry points on the small plan.
-const planDestinations = new Map([['Porch', 1], ['Kitchen', 5], ['Bedroom 1', 8],['Bath 1',9],['Laundry',10],['Bath 2',11]]);
-const labs = rooms.map(([name, x, y]) => {
-  const destination = planDestinations.get(name);
-  const d = document.createElement(destination === undefined ? 'div' : 'button');
-  d.className = 'label';
-  d.textContent = name;
-  if (destination !== undefined) {
-    d.type = 'button';
-    d.setAttribute('aria-label', 'Enter ' + name);
-    d.onclick = () => {
-      stop = destination;
-      setMode('walk');
-      document.getElementById('route-open').focus({preventScroll:true});
-    };
-  }
-  labBox.appendChild(d);
-  return {d, v:P(x,y,.5), interactive:destination !== undefined};
-});
-
 // walkthrough stops: [title, kicker, text, from(x,y), look(x,y)]
 const conceptViews=new Map([
   [0,['730-exterior-concept.jpg','Lincoln House at dusk','Street view of the proposed split roofline, front window and recessed porch']],
@@ -590,7 +584,9 @@ const stops=[
  ['Bedroom 1','Rest','At the back of the house, away from the street.',[16,11.6],[19,4]],
  ['Bath 1','Shower bath','The vanity and shower share the wall opposite the entry.',[15.6,17.4],[22,15]],
  ['Laundry','Utility','Look into the stacked laundry from the hall.',[12.2,21.3],[17,21.3]],
- ['Bath 2','Tub bath','The tub sits at the far end of the bathroom.',[20,23],[22,28.7]]
+ ['Bath 2','Tub bath','The tub sits at the far end of the bathroom.',[20,23],[22,28.7]],
+ ['Bedroom 2','Rest','A bedroom overlooking the rear yard.',[9,9.5],[4.5,4]],
+ ['Pantry','Storage','The pantry opens off the central hall.',[12.1,25.4],[17.4,25.4]]
 ];
 const routeDialog=document.getElementById('tour-route');
 const routeList=document.getElementById('route-list');
@@ -623,7 +619,12 @@ const markers=stops.map(([name,,,position],index)=>{
   marker.setAttribute('aria-label',name);
   marker.setAttribute('role','button');
   marker.setAttribute('tabindex','0');
-  const selectStop=()=>{go(index);routeDialog.close()};
+  const selectStop=()=>{
+    routeDialog.close();
+    if(mode==='walk')go(index);
+    else{stop=index;setMode('walk')}
+    document.getElementById('route-open').focus({preventScroll:true});
+  };
   marker.onkeydown=event=>{
     if(event.key==='Enter'||event.key===' '){event.preventDefault();selectStop()}
   };
@@ -633,7 +634,7 @@ const markers=stops.map(([name,,,position],index)=>{
   const number=document.createElement('span');
   number.textContent=String(index+1).padStart(2,'0');
   button.append(number,name);
-  button.onclick=()=>{go(index);routeDialog.close()};
+  button.onclick=selectStop;
   item.append(button);
   routeList.append(item);
   return {marker,button};
@@ -646,9 +647,9 @@ routeMap.addEventListener('click',event=>{
     const d=Math.hypot(event.clientX-rect.x-rect.width/2,event.clientY-rect.y-rect.height/2);
     if(d<=distance){nearest=index;distance=d}
   });
-  if(nearest>=0){go(nearest);routeDialog.close()}
+  if(nearest>=0)markers[nearest].button.click()
 });
-document.getElementById('route-open').onclick=()=>{
+document.getElementById('rooms-open').onclick=document.getElementById('route-open').onclick=()=>{
   routeDialog.showModal();
   markers[stop].button.focus();
 };
@@ -758,7 +759,7 @@ function setMode(m){
   const head=document.getElementById('headline'),nav=document.getElementById('walknav');
   exterior.visible=m==='walk';ceil.visible=m==='walk';nav.hidden=m!=='walk';controls.enabled=m!=='walk';
   if(m==='plan'){wallGoal=0.02;head.textContent='It starts as a floor plan.';cam.fov=40;
-    story('Step 1 of 3','A 1,200 sq ft working drawing','Enter the porch, kitchen or bedroom from the plan. Choose Model to see how the house takes shape.');
+    story('Step 1 of 3','A 1,200 sq ft working drawing','Choose Rooms to enter the house. Choose Model to see how the house takes shape.');
     animate(new THREE.Vector3(0,92,8),new THREE.Vector3(0,0,2),1400,()=>controls.target.copy(camTarget));}
   if(m==='model'){wallGoal=1;head.textContent='Then it becomes a house.';cam.fov=40;
     story('Step 2 of 3','25 feet wide, 50 feet deep','Ten-foot walls, real window openings, the porch tucked into the front corner. Drag to turn it around. Tap Walk to go inside.');
@@ -848,11 +849,7 @@ renderer.setAnimationLoop(t=>{
   else if(mode==='walk'){const dir=camTarget.clone().sub(cam.position);const base=Math.atan2(dir.x,dir.z);
     tmp.set(Math.sin(base+yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(base+yaw)*Math.cos(pitch)).add(cam.position);cam.lookAt(tmp);}
   else controls.update();
-  const showLab=mode!=='walk'&&!tween&&(mode!=='model'||buildStage.value==='cutaway');const w=stage.clientWidth,h=stage.clientHeight;
-  for(const l of labs){tmp.copy(l.v);tmp.y=mode==='model'?0.5:0.5;tmp.project(cam);
-    l.d.style.left=((tmp.x+1)/2*w)+'px';l.d.style.top=((1-tmp.y)/2*h)+'px';const visible=showLab && tmp.z<1;
-    l.d.style.visibility=visible?'visible':'hidden';
-    if(l.interactive)l.d.disabled=mode!=='plan';}
+  const w=stage.clientWidth,h=stage.clientHeight;
   const fraction=Number(finish.value)/100;
   if(fraction<1)renderer.render(scene,cam);
   if(fraction>0){
