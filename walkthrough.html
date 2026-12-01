@@ -261,7 +261,7 @@ const controls=new OrbitControls(cam,renderer.domElement);
 controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.47;controls.minDistance=20;controls.maxDistance=160;
 
 const mat=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.85,...o});
-const M={wall:mat('#e9e3d6'),oak:mat('#C9A77C',{roughness:.7}),grass:mat('#B9B49A'),conc:mat('#D9D3C8'),ext:mat('#E8E2D8'),soft:mat('#EFEAE1'),ink:mat('#2A3440'),ox:mat('#8B1E2D'),glass:new THREE.MeshStandardMaterial({color:'#BFD3DA',transparent:true,opacity:.28,roughness:.1}),ceil:mat('#FBF9F5',{side:THREE.DoubleSide})};
+const M={wall:mat('#e9e3d6'),oak:mat('#C9A77C',{roughness:.7}),grass:mat('#B9B49A'),conc:mat('#D9D3C8'),ext:mat('#E8E2D8'),soft:mat('#EFEAE1'),ink:mat('#2A3440'),ox:mat('#8B1E2D'),glass:new THREE.MeshStandardMaterial({color:'#BFD3DA',transparent:true,opacity:.28,roughness:.1}),ceil:mat('#FBF9F5')};
 
 function box(x0,y0,x1,y1,h0,h1,m,parent=scene,cast=true){
   const g=new THREE.BoxGeometry(Math.abs(x1-x0),h1-h0,Math.abs(y1-y0));
@@ -318,9 +318,9 @@ const spec=[
  [0,15.6,10.7,15.6,[]],
  [0,27.2,10.7,27.2,[]],
  [14.2,13.6,14.2,19.2,[[14,16.6,0,DOOR]]],
- [14.2,19.2,W,19.2,[[19.4,21.8,0,DOOR]]],
+ [14.2,19.2,W,19.2,[]],
  [14.2,19.2,14.2,27,[[19.6,23,0,DOOR],[24.2,26.6,0,DOOR]]],
- [18.6,19.2,18.6,30.2,[]],
+ [18.6,19.2,18.6,30.2,[[27.2,29.8,0,DOOR]]],
  [14.2,23.2,18.6,23.2,[]],
  [14.2,27,18.6,27,[]],
  [18.6,30.2,W,30.2,[]]
@@ -379,7 +379,7 @@ islandTop.roughness=.5;
  [3.5,43,9,47,2.3,2.5,M.oak],[4,43.5,8.5,46.5,0,2.3,M.ink],
  [15,39,22.5,41.8,0,2.6,M.soft],[16.5,35.4,21,37.4,0,1.4,M.oak],[23.8,33,24.8,40,0,2.2,M.soft],
  [16.5,1,21.5,7.7,0,2.1,M.soft],[16.5,0.4,21.5,1,0,3.6,M.oak],[2,1,7,7.7,0,2.1,M.soft],[2,0.4,7,1,0,3.6,M.oak],
- [0.4,18,2.6,23,0,2.5,M.oak],[15,13.8,19.4,15.4,0,3,M.soft],[15,19.6,17.6,21.6,0,6,M.soft],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
+ [0.4,18,2.6,23,0,2.5,M.oak],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
 ].forEach(([a,b,c,d,h0,h1,m])=>box(a,b,c,d,h0,h1,m,furn));
 // Shallow reveals give the cabinet faces readable edges in raking light.
 for(let x=.15;x<9.5;x+=1.6){
@@ -424,6 +424,29 @@ for(const z of [31.15,33.12,35.09]){
 const crockery=mat('#b6a891',{roughness:.82});
 const bowl=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.15,0),new THREE.Vector2(.38,.05),new THREE.Vector2(.64,.29),new THREE.Vector2(.62,.32),new THREE.Vector2(.34,.105),new THREE.Vector2(.01,.09)],36),crockery);
 bowl.position.copy(P(7.6,33.3,3.16));furn.add(bowl);
+// Fixtures face the clear aisle in each bath and the hall outside the laundry.
+const porcelain=mat('#faf8f0'),greenTile=mat('#aac0ac'),applianceGlass=mat('#39444a');
+for(const [x,z] of [[15,14],[19.1,20]]){
+  box(x,z,x+3,z+1.65,.14,2.85,cabinetMaterial,furn);
+  box(x-.05,z-.05,x+3.05,z+1.7,2.85,3.04,porcelain,furn);
+  box(x+.6,z+.3,x+2.4,z+1.3,3.04,3.07,M.conc,furn);
+  box(x+.35,z,x+2.65,z+.08,3.8,6.4,M.glass,furn);
+  box(x+3.4,z,x+4.7,z+.62,.14,2.4,porcelain,furn);
+  roundDetail(x+4.05,z+1.12,1,.7,.49,.95,porcelain);
+}
+box(22,13.95,24.68,18.86,.14,.34,porcelain,furn);
+box(21.97,13.94,24.68,14.04,.34,7.3,greenTile,furn);
+box(21.98,14.04,22.05,16.85,.34,6.7,M.glass,furn);
+box(19,29.75,24.65,29.89,.16,7.5,greenTile,furn);
+box(19,27.4,24.65,29.75,.14,.45,porcelain,furn);
+for(const z of [27.4,29.55])box(19,z,24.65,z+.2,.45,1.65,porcelain,furn);
+for(const x of [19,24.45])box(x,27.6,x+.2,29.55,.45,1.65,porcelain,furn);
+for(const base of [.16,3.18]){
+  box(15.9,20,18.2,22.55,base,base+2.95,porcelain,furn);
+  const door=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.11,32),applianceGlass);
+  door.rotation.z=Math.PI/2;door.position.copy(P(15.86,21.27,base+1.36));furn.add(door);
+  box(15.82,20.27,15.9,22.25,base+2.4,base+2.71,M.conc,furn);
+}
 // Exterior concept from the owner's street-view reference. Distances are illustrative.
 const exterior=new THREE.Group();
 scene.add(exterior);
@@ -468,7 +491,7 @@ box(16.6,46,19.8,46.2,7.85,8.1,M.ink,exterior);
 box(12.86,45.75,W,50.6,.1,.42,M.oak,exterior);
 box(12.86,50.6,W,51.4,.02,.22,M.oak,exterior);
 // ceiling for the walk
-const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=H;ceil.visible=false;scene.add(ceil);
+const ceil=new THREE.Mesh(new THREE.PlaneGeometry(W,D),M.ceil);ceil.rotation.x=Math.PI/2;ceil.position.y=H-.06;ceil.visible=false;scene.add(ceil);
 
 // light
 const hemi=new THREE.HemisphereLight('#FFF8EC','#8E8573',1.1);scene.add(hemi);
@@ -492,7 +515,7 @@ function setLight(n){
 const rooms=[['Bedroom 2',5.3,5.6],['Bedroom 1',19.6,9.8],['Flex · office',5.3,21.4],['Bath 1',20.6,16.4],['Laundry',16.4,21.2],['Pantry',16.4,25.1],['Bath 2',21.8,24.7],['Hall',12.4,19],['Kitchen',4.4,33.5],['Living',19.5,33],['Dining',6.4,48.6],['Porch',18.9,48.1]];
 const labBox=document.getElementById('labels');
 // Keep only three widely separated entry points on the small plan.
-const planDestinations = new Map([['Porch', 1], ['Kitchen', 5], ['Bedroom 1', 8]]);
+const planDestinations = new Map([['Porch', 1], ['Kitchen', 5], ['Bedroom 1', 8],['Bath 1',9],['Laundry',10],['Bath 2',11]]);
 const labs = rooms.map(([name, x, y]) => {
   const destination = planDestinations.get(name);
   const d = document.createElement(destination === undefined ? 'div' : 'button');
@@ -518,18 +541,22 @@ const conceptViews=new Map([
   [2,['dining.jpg','The open living space','View across the dining table toward the kitchen and living area']],
   [3,['living.jpg','The living room','Seating beside the tall windows in the proposed living room']],
   [4,['dining.jpg','The dining table','Round wood table near the kitchen island']],
+  [11,['bath.jpg','The tub bath','Pale green tile surrounds the proposed bathtub']],
   [5,['kitchen.jpg','The kitchen','Warm wood cabinetry, pale counters and an olive backsplash']]
 ]);
 const stops=[
- ['From the sidewalk','Arrival','Two sloping rooflines frame the approach. The taller one rises over the dining window. The lower one shelters the wood-lined entry.',[18.2,66],[18.2,46]],
- ['The porch','Arrival','Look back across Lincoln Street from the recessed porch. The surrounding homes and tree canopy are schematic.',[18.2,49],[16,105]],
- ['Through the front door','First view','Step inside and look left: the dining table sits in the front window.',[18.2,44.4],[4,44]],
- ['The living room','Light','Windows on two sides. Morning light comes in from one side and evening light from the other.',[22.5,44],[15,31]],
+ ['From the sidewalk','Arrival','Two sloping rooflines frame the approach. The taller one rises over the dining window. The lower one shelters the wood-lined entry.',[18.2,61],[17,44]],
+ ['The porch','Arrival','The entry opens straight into the living space.',[18.2,50],[18.2,36]],
+ ['Through the front door','First view','Step inside and look left: the dining table sits in the front window.',[18.1,44],[11.5,37]],
+ ['The living room','Light','Windows on two sides. Morning light comes in from one side and evening light from the other.',[17,42.7],[20,36]],
  ['The table','Gathering','Dinner in the front window, two steps from the kitchen.',[11,40],[3,48]],
  ['The kitchen','Daily life','Pull up a stool at the island. The proposed kitchen pairs warm wood cabinets with a pale counter and olive backsplash.',[12.1,40.8],[4.5,30.2]],
  ['The hall','Quiet','A short hall turns away from the living room, so the bedrooms stay quiet.',[12.4,30],[12.4,6]],
- ['The flex room','Room to grow','An office now, a guest room later, or a third bedroom.',[12.4,25.5],[3,20]],
- ['Bedroom 1','Rest','At the back of the house, away from the street.',[12.6,12],[21,4]]
+ ['The flex room','Room to grow','An office now, a guest room later, or a third bedroom.',[9,25],[4,20]],
+ ['Bedroom 1','Rest','At the back of the house, away from the street.',[16,11.6],[19,4]],
+ ['Bath 1','Shower bath','The vanity and shower share the wall opposite the entry.',[15.6,17.4],[22,15]],
+ ['Laundry','Utility','Look into the stacked laundry from the hall.',[12.2,21.3],[17,21.3]],
+ ['Bath 2','Tub bath','The tub sits at the far end of the bathroom.',[20,23],[22,28.7]]
 ];
 const routeDialog=document.getElementById('tour-route');
 const routeList=document.getElementById('route-list');
@@ -702,13 +729,14 @@ function setMode(m){
   if(m==='model'){wallGoal=1;head.textContent='Then it becomes a house.';cam.fov=40;
     story('Step 2 of 3','25 feet wide, 50 feet deep','Ten-foot walls, real window openings, the porch tucked into the front corner. Drag to turn it around. Tap Walk to go inside.');
     animate(new THREE.Vector3(34,46,62),new THREE.Vector3(0,2,2),1600,()=>controls.target.copy(camTarget));}
-  if(m==='walk'){wallGoal=1;head.textContent='Now walk through it.';cam.fov=68;go(stop,true);}
+  if(m==='walk'){wallScale=wallGoal=1;head.textContent='Now walk through it.';cam.fov=68;go(stop,true);}
   updateStudy();
   cam.updateProjectionMatrix();
 }
 function story(k,t,p){document.getElementById('kicker').textContent=k;document.getElementById('title').textContent=t;document.getElementById('text').textContent=p;}
 function go(i,first){
-  movement=0;stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=stop===5?-.13:0;
+  const previous=stop;
+  movement=0;stop=Math.max(0,Math.min(stops.length-1,i));yaw=0;pitch=stop>=9?-.23:stop>=2?-.12:0;
   document.getElementById('progress').textContent=(stop+1)+'/'+stops.length;
   updateStudy();
   const [t,k,p,f,l]=stops[stop];
@@ -720,11 +748,16 @@ function go(i,first){
     marker.setAttribute('r',current?'1.5':'.85');
   });
   document.getElementById('prev').disabled=stop===0;document.getElementById('next').textContent=stop===stops.length-1?'Start over':'Next';
-  // Step back on narrow screens so both roof edges fit the arrival view.
-  const arrivalDistance=Math.max(22,15/(Math.tan(THREE.MathUtils.degToRad(cam.fov/2))*cam.aspect));
-  const eye=stop===0?P(W/2,D+arrivalDistance,EYE):P(f[0],f[1],EYE);
-  const target=stop===0?P(W/2,D,7.4):P(l[0],l[1],EYE-.4);
-  animate(eye,target,first?2000:1700);
+  cam.fov=cam.aspect<1?84:72;
+  cam.updateProjectionMatrix();
+  const eye=P(...f,EYE),target=P(...l,EYE+Math.tan(pitch)*Math.hypot(l[0]-f[0],l[1]-f[1]));
+  // Follow the front path and open doorway. Cut between interior viewpoints
+  // so a straight-line camera move never passes through a wall or furniture.
+  if(!first && Math.abs(previous-stop)===1 && Math.max(previous,stop)<=2){
+    animate(eye,target,750);
+  }else{
+    tween=null;cam.position.copy(eye);camTarget.copy(target);cam.lookAt(target);
+  }
 }
 document.getElementById('m-plan').onclick=()=>setMode('plan');
 document.getElementById('m-model').onclick=()=>setMode('model');
@@ -741,7 +774,7 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;yaw=dr
 addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)drag=null});
 addEventListener('pointercancel',e=>{if(drag?.id===e.pointerId)drag=null});
 
-function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);cam.aspect=w/h;if(mode==='walk')cam.fov=cam.aspect<1?84:72;cam.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 
 // Build walkable boundaries from the same walls, openings and furniture as the model.
