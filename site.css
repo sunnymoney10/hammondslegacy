@@ -105,7 +105,7 @@ footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;fl
 }
 /* Rooms: each photo carries drawn objects that lead to parts of the site. Positions are in photo pixels (--x, --y)
    and follow the same cover crop as the photo and its prop layer (both centred). */
-.rooms .room-stage{position:relative;height:clamp(300px,46vw,640px);background:var(--ink)}
+.rooms .room-stage{position:relative;overflow:hidden;height:clamp(300px,46vw,640px);background:var(--ink)}
 .rooms .room{position:absolute;inset:0;container-type:size;overflow:hidden}.rooms .room[hidden]{display:none}
 .rooms .room>img,.rooms .room-props{position:absolute;inset:0;width:100%;height:100%;display:block}
 .rooms .room>img{object-fit:cover;object-position:50% 50%}
@@ -127,4 +127,10 @@ footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;fl
 .room-index a{display:inline-flex;align-items:center;min-height:44px;color:var(--limewash);text-decoration-color:#f3efe766}
 .room-index a:hover{text-decoration-color:var(--porchlight)}.room-index a:focus-visible{outline:2px solid var(--porchlight);outline-offset:2px}
 @media(max-width:760px){.rooms .room-stage{height:auto;aspect-ratio:1.3}.room-index{display:block}.room-index ul{display:grid;gap:0}}
-@media(prefers-reduced-motion:reduce){.rooms .spot::after{animation:none}.rooms .spot span{transition:none}}
+.rooms .room.entering{animation:room-glide 1.6s cubic-bezier(.2,.6,.3,1)}
+.rooms .room.entering>img{animation:room-light 1.4s ease-out}
+.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:props-in .5s ease-out 1s both}
+@keyframes room-glide{from{transform:scale(1.035)}}
+@keyframes room-light{from{filter:brightness(.3) sepia(.45) saturate(.8)}}
+@keyframes props-in{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.rooms .room.entering,.rooms .room.entering>img,.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:none}.rooms .spot::after{animation:none}.rooms .spot span{transition:none}}

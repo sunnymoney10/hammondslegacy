@@ -20,13 +20,19 @@ async function show(index, focusRoom) {
     return;
   }
   if (selection !== index) return;
-  rooms.forEach((item, i) => { item.hidden = i !== index; });
+  rooms.forEach((item, i) => { item.hidden = i !== index; item.classList.remove('entering'); });
+  // The room starts dim, warms up as its lights come on, then its objects appear.
+  void room.offsetWidth;
+  room.classList.add('entering');
   lists.forEach((list) => { list.hidden = list.dataset.for !== room.id; });
   buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
   caption.textContent = room.dataset.caption;
   if (focusRoom) buttons[index].focus();
 }
 
+rooms.forEach((room) => room.addEventListener('animationend', (event) => {
+  if (event.target === room) room.classList.remove('entering');
+}));
 buttons.forEach((button, index) => button.addEventListener('click', () => show(index)));
 document.querySelectorAll('#homes [data-go]').forEach((door) => {
   door.addEventListener('click', () => show(rooms.findIndex((room) => room.id === door.dataset.go), true));
