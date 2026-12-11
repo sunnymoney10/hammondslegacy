@@ -45,7 +45,9 @@ const paperMat=new THREE.MeshBasicMaterial({color:'#f4f2ed',transparent:true,opa
 
 // ---- sun, energy ----
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function kWAt(d){const s=sunAt(d);if(s.alt<=0)return 0;const z=(90-s.alt)*RAD;const am=1/(Math.cos(z)+.50572*Math.pow(96.07995-(90-s.alt),-1.6364));const dni=1353*Math.pow(.7,Math.pow(am,.678));const t=25*RAD;const cosi=Math.cos(z)*Math.cos(t)+Math.sin(z)*Math.sin(t)*Math.cos((s.az-180)*RAD);const poa=dni*Math.max(0,cosi)+.1*dni*(1+Math.cos(t))/2;return 6*poa/1000*.85}
+// the real roof: two slopes facing the sides of the house (about 21° and 13°); a 6 kW array split across them
+function slopeKW(s,az,tilt){const z=(90-s.alt)*RAD;const am=1/(Math.cos(z)+.50572*Math.pow(96.07995-(90-s.alt),-1.6364));const dni=1353*Math.pow(.7,Math.pow(am,.678));const t=tilt*RAD;const cosi=Math.cos(z)*Math.cos(t)+Math.sin(z)*Math.sin(t)*Math.cos((s.az-az)*RAD);const poa=dni*Math.max(0,cosi)+.1*dni*(1+Math.cos(t))/2;return 3*poa/1000*.85}
+function kWAt(d){const s=sunAt(d);if(s.alt<=0)return 0;return slopeKW(s,(facing+90)%360,21)+slopeKW(s,(facing+270)%360,13)}
 let dayCache=null;
 function dayInfo(){const key=season+'|'+NOW.toDateString();if(dayCache&&dayCache.key===key)return dayCache;let rise=null,set=null,kwh=0,prev=sunAt(dateFor(0)).alt;const hours=[];
  for(let m=5;m<1440;m+=5){const d=dateFor(m),a=sunAt(d).alt;if(prev<-.83&&a>=-.83&&rise===null)rise=m;if(prev>=-.83&&a<-.83)set=m;prev=a;kwh+=kWAt(d)*5/60}
@@ -60,7 +62,7 @@ function applySun(){const s=sunAt(dateFor(clockMin));const up=s.alt>0;
  sun.position.copy(dir).multiplyScalar(90);sun.target.position.set(0,0,0);
  const k=clamp(s.alt/12,0,1);
  sun.intensity=up?.7+3.6*k:0.1;sun.color.setHSL(.09,up?.9-.6*k:.25,up?.78+.12*k:.6);if(!up)sun.color.set('#8FA3C8');
- hemi.intensity=(up?.55+.55*k:.34)*(inside?.7:1);hemi.groundColor.set(up?'#d8ccb6':'#4d4a4c');hemi.color.set(up?'#FFF8EC':'#62739a');
+ hemi.intensity=(up?.38+.4*k:.34)*(inside?.75:1);hemi.groundColor.set(up?'#d8ccb6':'#4d4a4c');hemi.color.set(up?'#FFF8EC':'#62739a');
  tmpC.copy(up?skyLow:skyNight);if(up)tmpC.lerp(skyDay,k);else if(s.alt>-8)tmpC.lerp(skyLow.clone().lerp(new THREE.Color('#5a6a86'),.6),clamp((s.alt+8)/8,0,1)*.6);
  scene.background=tmpC.clone();scene.fog=new THREE.Fog(tmpC.getHex(),140,420);
  night=s.alt<-1;document.documentElement.classList.toggle('night',night);document.body.classList.toggle('night',night);
@@ -74,18 +76,18 @@ const R={bed1:[14.2,0,25,13.6],bed2:[0,0,10.7,11.3],flex:[0,15.6,10.7,27.2],kitc
 const CHAPTERS=[
  {t:330,cam:[12.5,26,96],look:[12.5,25.2,0],fov:38,flat:1,ext:0,room:'all',name:'The plan',pair:['Floor plans','the rhythms of everyday life'],dims:'25′ × 50′6″, about 1,200 sq ft',
   h:"Before sunrise, it's a drawing.",p:'A day in Residence No. 01, from first light to lamplight. Every room is the real plan at its real size, lit by the real sun over Wilson.',chips:['2 bedrooms','Flex room','2 baths','Covered porch'],next:'Raise the walls'},
- {t:465,cam:[16,11.6,5.4],look:[19.4,3.6,5.0],fov:70,ext:0,room:'bed1',name:'Bedroom one',pair:['Bedrooms','rest and recovery'],dims:'About 10′10″ × 13′7″',
-  h:'Wake up at the back of the house.',p:'The bedroom sits away from the street. Windows on two walls bring the morning in slowly.',chips:['Back of the house','Two windows','Closet'],next:'Morning coffee'},
- {t:500,cam:[12.1,40.8,5.4],look:[4.5,30.2,4.4],fov:70,ext:0,room:'kitchen',name:'The kitchen',pair:['Kitchens','connection and gathering'],dims:'Open to the living room and the table',
-  h:'Coffee at the island.',p:'Whoever is cooking stays in the conversation. The kitchen opens to the living room and the table.',chips:['Island seating','Warm oak cabinets','Pantry off the hall'],next:'Morning light'},
- {t:555,cam:[17,42.7,5.4],look:[20.5,35.5,4.6],fov:70,ext:0,room:'living',name:'The living room',pair:['Windows','our relationship with daylight'],dims:'Windows on the side and the front',
-  h:'Daylight from two sides.',p:'Light comes in from the side wall and the front, so it moves across the room all day.',chips:['Two-sided light','10′ ceilings','Open plan'],next:'The workday'},
- {t:660,cam:[9,25,5.4],look:[3.6,19.6,4.6],fov:70,ext:0,room:'flex',name:'The flex room',pair:['Walls','privacy and peace'],dims:'About 10′8″ × 11′7″',
+ {t:540,cam:[16,11.6,5.4],look:[19.4,3.6,5.0],fov:70,ext:0,room:'bed1',name:'Bedroom one',pair:['Bedrooms','rest and recovery'],dims:'About 10′10″ × 13′7″',
+  h:'Slow mornings at the back of the house.',p:'The bedroom sits at the back, away from the street. Its big window faces south, so winter sun reaches in all day.',chips:['South window','Back of the house','Closet'],next:'Morning coffee'},
+ {t:565,cam:[12.1,40.8,5.4],look:[4.5,30.2,4.4],fov:70,ext:0,room:'kitchen',name:'The kitchen',pair:['Kitchens','connection and gathering'],dims:'Open to the living room and the table',
+  h:'Coffee at the island.',p:'Morning sun comes in through the east window. Whoever is cooking stays in the conversation, open to the living room and the table.',chips:['Island seating','Warm oak cabinets','Pantry off the hall'],next:'The workday'},
+ {t:630,cam:[9,25,5.4],look:[3.6,19.6,4.6],fov:70,ext:0,room:'flex',name:'The flex room',pair:['Walls','privacy and peace'],dims:'About 10′8″ × 11′7″',
   h:'A door that closes on the workday.',p:'The flex room sits off the hall, away from the kitchen. An office now, a guest room later, or a third bedroom.',chips:['Office','Guest room','Third bedroom'],next:'Up on the roof'},
- {t:810,cam:[62,100,58],look:[12.5,25,2],fov:38,ext:1,room:'all',name:'The roof',pair:['Energy systems','independence and affordability'],dims:'An estimate for a 6 kW array, not a spec',
-  h:'At midday, the roof can do the work.',p:'On a clear day like this, a 6 kW rooftop array in Wilson would make the number on the right. An average US home uses about 29 kWh a day.',chips:['Clear-sky estimate','Wilson Energy SREP credit'],next:'Coming home'},
+ {t:750,cam:[62,100,58],look:[12.5,25,2],fov:38,ext:1,room:'all',name:'The roof',pair:['Energy systems','independence and affordability'],dims:'An estimate for a 6 kW array on both slopes, not a spec',
+  h:'At midday, the roof can do the work.',p:'The roof slopes east and west. Split a 6 kW array across both, and a clear day like this makes the number on the right.',chips:['Clear-sky estimate','Wilson Energy SREP credit'],next:'Afternoon light'},
+ {t:900,cam:[17,42.7,5.4],look:[20.5,35.5,4.6],fov:70,ext:0,room:'living',name:'The living room',pair:['Windows','our relationship with daylight'],dims:'Windows to the north and west',
+  h:'Daylight from two sides.',p:'The front windows face north, so their light stays soft all day. In the afternoon the sun comes in through the side windows.',chips:['North light','Afternoon sun','10′ ceilings'],next:'Coming home'},
  {t:1050,cam:[18.2,61,5.6],look:[17,44,5.4],fov:62,ext:1,room:'porch',name:'The porch',pair:['Porches','community and belonging'],dims:'Covered entry facing the street',
-  h:'Home before the streetlights.',p:'The covered porch faces the street, where neighbours pass on the way home.',chips:['Covered entry','Wood-lined','Faces the street'],next:'Dinner'},
+  h:'Home before the streetlights.',p:'The covered porch faces north to the street, where neighbors pass on the way home.',chips:['Covered entry','Wood-lined','Faces the street'],next:'Dinner'},
  {t:1125,cam:[10.8,37.9,5.4],look:[6.25,45,3.4],fov:70,ext:0,room:'dining',name:'The table',pair:['Kitchens','connection and gathering'],dims:'In the tall front window',
   h:'Dinner in the front window.',p:'The table sits in the tall front window, two steps from the kitchen. Turn the lamps on and off.',chips:['Two steps to the kitchen','Front window'],next:'Lights on the street'},
  {t:1290,cam:[52,92,24],look:[12.5,30,4],fov:40,ext:1,room:'all',name:'Lincoln Street',pair:['Neighborhoods','the conditions in which communities thrive'],dims:'Residence No. 01 of the neighborhood',
@@ -127,8 +129,8 @@ function refresh(){const {s,dir}=applySun();const info=dayInfo(),c=CHAPTERS[cur]
  $('clock').textContent=label(clockMin);
  $('sunline').textContent=s.alt>0?`in Wilson. Sun ${Math.round(s.alt)}° up in the ${compass(s.az)}.`:`in Wilson. The sun is down.`;
  const kw=kWAt(dateFor(clockMin));
- if(c.name==='The roof'){$('lightK').textContent='Today on a 6 kW roof';$('bigNum').textContent=Math.round(info.kwh);$('bigUnit').textContent='kWh';$('bigNote').textContent=`about ${Math.round(info.kwh/29*100)}% of an average home's day. ${kw.toFixed(1)} kW right now.`}
- else if(s.alt>0){$('lightK').textContent='Daylight';$('bigNum').textContent=kw.toFixed(1);$('bigUnit').textContent='kW';$('bigNote').textContent='from a 6 kW roof, clear sky'}
+ if(c.name==='The roof'){$('lightK').textContent='Today on both roof slopes';$('bigNum').textContent=Math.round(info.kwh);$('bigUnit').textContent='kWh';$('bigNote').textContent=`about ${Math.round(info.kwh/29*100)}% of an average home's day. ${kw.toFixed(1)} kW right now.`}
+ else if(s.alt>0){$('lightK').textContent='Daylight';$('bigNum').textContent=kw.toFixed(1);$('bigUnit').textContent='kW';$('bigNote').textContent='from 6 kW on the east and west slopes, clear sky'}
  else{$('lightK').textContent='Next sunrise';const t=label(info.rise).split(' ');$('bigNum').textContent=t[0];$('bigUnit').textContent=t[1];$('bigNote').textContent=clockMin<info.rise?'Still dark outside':'The sun has set. Lamps on.'}
  $('lightR').textContent=label(info.rise)+' to '+label(info.set);
  [...hoursEl.children].forEach((el,h)=>{el.className=(info.hours[h]?'sun':'')+(Math.floor(clockMin/60)===h?' now':'')});
