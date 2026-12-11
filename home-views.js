@@ -1,39 +1,35 @@
-const views = [
-  {
-    src: 'assets/730-exterior-concept.jpg',
-    alt: 'Lincoln House concept at dusk, with pale siding, a wide front window and a recessed porch',
-    caption: 'Proposed exterior · 730 Lincoln Street South'
-  },
-  {
-    src: 'assets/kitchen.jpg',
-    alt: 'Proposed kitchen with wood cabinetry, pale counters and olive tile',
-    caption: 'Proposed kitchen interior'
-  }
-];
-
-const photo = document.querySelector('#residence-photo');
+// Rooms of Lincoln House: choose a room, then follow an object in it to that part of the site.
+const rooms = Array.from(document.querySelectorAll('#homes .room'));
+const lists = Array.from(document.querySelectorAll('#homes .room-index ul'));
 const caption = document.querySelector('#view-caption');
 const controls = document.querySelector('#home-views');
 const buttons = Array.from(controls.querySelectorAll('button'));
-let selection = 0;
+let selection = rooms.findIndex((room) => !room.hidden);
 
-buttons.forEach((button, index) => {
-  button.addEventListener('click', async () => {
-    selection = index;
-    const view = views[index];
-    const image = new Image();
-    image.src = view.src;
-    try {
-      await image.decode();
-    } catch {
-      if (selection === index) caption.textContent = 'Image unavailable. Select a view to retry.';
-      return;
-    }
-    if (selection !== index) return;
-    photo.src = view.src;
-    photo.alt = view.alt;
-    caption.textContent = view.caption;
-    buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
-  });
+async function show(index, focusRoom) {
+  if (index === selection) return;
+  selection = index;
+  const room = rooms[index];
+  const photo = room.querySelector('img');
+  photo.loading = 'eager';
+  try {
+    await photo.decode();
+  } catch {
+    if (selection === index) caption.textContent = 'Image unavailable. Select a room to retry.';
+    selection = -1;
+    return;
+  }
+  if (selection !== index) return;
+  rooms.forEach((item, i) => { item.hidden = i !== index; });
+  lists.forEach((list) => { list.hidden = list.dataset.for !== room.id; });
+  buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+  caption.textContent = room.dataset.caption;
+  if (focusRoom) buttons[index].focus();
+}
+
+buttons.forEach((button, index) => button.addEventListener('click', () => show(index)));
+document.querySelectorAll('#homes [data-go]').forEach((door) => {
+  door.addEventListener('click', () => show(rooms.findIndex((room) => room.id === door.dataset.go), true));
 });
+document.querySelectorAll('#homes button.spot').forEach((door) => { door.hidden = false; });
 controls.hidden = false;
