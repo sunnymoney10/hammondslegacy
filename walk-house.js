@@ -49,27 +49,27 @@ for(const [x,z,height,radius] of [[-21,27,16,9],[-24,47,19,10],[-31,36,14,8],[-3
 // walls: [x1,y1,x2,y2,[[a,b,sill,head]...]], openings measured along the wall's axis
 const walls=new THREE.Group();scene.add(walls);
 const DOOR=6.8,WIN=[3,8];
+// Walls and openings checked against working drawing 421010WNT, sheets A2.1 (floor plan) and A3.1 (elevations).
+// [x1,y1,x2,y2,[[from,to,sill,head],...]] in plan feet; sill 0 = door.
 const spec=[
- [0,0,W,0,[[2.8,7.8,...WIN],[16.8,21.8,...WIN]]],
- [W,0,W,45.7,[[8,10.6,...WIN],[16,17.5,4.6,8],[26,27.2,4.6,8],[33,36,...WIN],[40,43,...WIN]]],
- [12.8,45.7,W,45.7,[[13.5,15.4,...WIN],[16.7,19.7,0,8],[20.6,22.5,...WIN]]],
- [12.8,41.5,12.8,D,[]],
- [0,D,12.8,D,[[3.5,9.1,2,8.4]]],
- [0,0,0,D,[[19,23.6,...WIN],[33.5,37,4,8],[41.5,45,...WIN],[46,49.5,...WIN]]],
- [10.7,0,10.7,11.3,[[8,10.6,0,DOOR]]],
- [0,11.3,10.7,11.3,[]],
- [14.2,0,14.2,13.6,[[10.6,13.2,0,DOOR]]],
- [14.2,13.6,W,13.6,[]],
- [10.7,15.6,10.7,27.2,[[24.2,26.8,0,DOOR]]],
- [0,15.6,10.7,15.6,[]],
+ [0,0,W,0,[[3.4,8.4,...WIN],[17.4,22.4,...WIN]]],                                       // back: two 5050 sliders
+ [W,0,W,45.7,[[1,3.5,...WIN],[10.5,13,...WIN],[14.1,18,7,8],[24.3,26.3,4,8],[30.5,33.5,2.5,8],[41.5,44.5,2.5,8]]], // east side
+ [12.8,45.7,W,45.7,[[16.7,18.2,1,8],[18.2,21.2,0,8],[21.2,22.7,1,8]]],                   // front door 3080 with two 1670 sidelights
+ [12.8,45.4,12.8,D,[]],
+ [0,D,12.8,D,[[3.3,9.9,2,8.4]]],                                                        // dining: two 3640 over 3610 casements
+ [0,0,0,D,[[18.9,23.9,...WIN],[32.5,36.5,4,8],[41.2,44.5,...WIN],[44.6,48,...WIN]]],     // west side
+ [10.7,0,10.7,29.5,[[10.55,13,0,DOOR],[13.6,16,0,DOOR]]],                                // hall west wall: bedroom 2 and flex doors
+ [0,11.3,7.8,11.3,[]],[7.8,11.3,7.8,15.9,[]],[0,15.9,7.8,15.9,[]],[7.8,13.55,10.7,13.55,[]], // the two closets and the wall between the doors
+ [14.2,0,14.2,13.6,[[10.4,12.9,0,DOOR]]],                                               // bedroom 1 door
+ [14.2,13.6,W,13.6,[[14.6,17.1,0,DOOR]]],                                               // bath 1 opens from bedroom 1
  [0,27.2,10.7,27.2,[]],
- [14.2,13.6,14.2,19.2,[[14,16.6,0,DOOR]]],
+ [14.2,13.6,14.2,19.2,[]],
  [14.2,19.2,W,19.2,[]],
- [14.2,19.2,14.2,27,[[19.6,23,0,DOOR],[24.2,26.6,0,DOOR]]],
- [18.6,19.2,18.6,30.2,[[27.2,29.8,0,DOOR]]],
- [14.2,23.2,18.6,23.2,[]],
- [14.2,27,18.6,27,[]],
- [18.6,30.2,W,30.2,[]]
+ [14.2,22,14.2,29.3,[[26.2,28.8,0,DOOR]]],                                              // pantry door off the hall
+ [14.2,22,19.4,22,[[14.8,18.8,0,DOOR]]],                                                // laundry 4080 bi-fold
+ [14.2,25.8,19.4,25.8,[]],
+ [19.4,19.2,19.4,29.3,[[19.8,22,0,DOOR]]],                                              // bath 2 door
+ [14.2,29.3,W,29.3,[]]
 ];
 const glassG=new THREE.Group();walls.add(glassG);
 for(const [x1,y1,x2,y2,ops] of spec){
@@ -88,9 +88,10 @@ const furn=new THREE.Group();scene.add(furn);
 box(24.4,49.9,24.9,50.4,0,9.4,M.wall,walls);
 box(12.8,45.5,W,46,9.4,10,M.wall,walls);
 box(12.8,D-0.4,W,D,9.4,10,M.wall,walls);
-box(19.5,42.8,19.7,45.5,0,6.8,M.oak,walls); // front door, open
-box(0,11.3,10.7,15.6,0,8,M.soft,furn);
-box(10.9,0.2,14,6.6,0,8,M.soft,furn);
+box(21,42.6,21.2,45.5,0,8,M.oak,walls); // front door 3080, open
+box(0,11.3,7.8,15.9,0,8,M.soft,furn);   // bedroom 2 and flex closets
+box(10.9,0.2,14,6.6,0,8,M.soft,furn);   // bedroom 1 closet
+box(11,6.9,14,9.8,0,8,M.soft,furn);     // water heater closet
 const cabinetMaterial=M.soft.clone();
 function surfaceTexture(file){
   const texture=new THREE.TextureLoader().load('assets/materials/'+file+'.webp');
@@ -110,7 +111,7 @@ for(const floor of [interiorFloor,diningFloor]){
 }
 const mosaic=surfaceTexture('biscuit-mosaic');
 const bathFinish=mat('#fffaf0',{map:mosaic,roughness:.84});
-for(const [x,z,right,back] of [[14.2,13.6,W,19.2],[18.6,19.2,W,30.2]]){
+for(const [x,z,right,back] of [[14.2,13.6,W,19.2],[19.4,19.2,W,29.3]]){
   const surface=box(x,z,right,back,.12,.135,bathFinish,furn,false);
   const {position,uv}=surface.geometry.attributes;
   for(let i=0;i<uv.count;i++)uv.setXY(i,position.getX(i)*1.5,position.getZ(i)*1.5);
@@ -120,14 +121,14 @@ islandTop.map=woodGrain;
 islandTop.bumpMap=woodGrain;
 islandTop.bumpScale=.012;
 islandTop.roughness=.5;
-[[0,28.6,2.1,38.5,0,3,cabinetMaterial],[0,27.2,9.8,29.3,0,3,cabinetMaterial],[9.8,27.4,12.4,30,0,6.6,cabinetMaterial],[0,27.2,9.8,28.2,4.8,7.4,cabinetMaterial],
- [6.1,31,10.1,37,0,3,cabinetMaterial],[6,30.9,10.2,37.1,3,3.15,islandTop],
+[[0,28.6,2.1,39.4,0,3,cabinetMaterial],[0,27.2,7.8,29.3,0,3,cabinetMaterial],[7.9,27.4,10.5,30,0,6.6,cabinetMaterial],[0,27.2,7.8,28.2,4.8,7.4,cabinetMaterial],
+ [6.1,33,10.1,39,0,3,cabinetMaterial],[6,32.9,10.2,39.1,3,3.15,islandTop],
  [15,39,22.5,41.8,0,2.6,M.soft],[16.5,35.4,21,37.4,0,1.4,M.oak],[23.8,33,24.8,40,0,2.2,M.soft],
  [16.5,1,21.5,7.7,0,2.1,M.soft],[16.5,0.4,21.5,1,0,3.6,M.oak],[2,1,7,7.7,0,2.1,M.soft],[2,0.4,7,1,0,3.6,M.oak],
  [0.4,18,2.6,23,0,2.5,M.oak],[23.4,46.4,24.6,49.4,0,1.5,M.oak]
 ].forEach(([a,b,c,d,h0,h1,m])=>box(a,b,c,d,h0,h1,m,furn));
 // Shallow reveals give the cabinet faces readable edges in raking light.
-for(let x=.15;x<9.5;x+=1.6){
+for(let x=.15;x<6.3;x+=1.6){
   box(x,29.3,x+1.52,29.36,.32,2.85,cabinetMaterial,furn);
   box(x,28.2,x+1.52,28.26,4.86,7.32,cabinetMaterial,furn);
 }
@@ -173,12 +174,12 @@ for(let i=0;i<4;i++){
   chair.traverse(part=>part.castShadow=true);
   furn.add(chair);
 }
-for(const z of [32,34,36]){
+for(const z of [34,36,38]){
   roundDetail(10.95,z,2.15,.65,.60,.18,M.oak);
   roundDetail(10.95,z,1.05,.095,.095,2.05,metal);
   roundDetail(10.95,z,.12,.46,.52,.12,metal);
 }
-for(const z of [32.4,35.6]){
+for(const z of [34.4,37.6]){
   roundDetail(8.1,z,8.65,.022,.022,2.7,metal);
   roundDetail(8.1,z,7.18,.16,.60,.47,pendantShade);
   roundDetail(8.1,z,6.94,.54,.52,.035,glow);
@@ -186,9 +187,9 @@ for(const z of [32.4,35.6]){
 // Kitchen concept fittings: continuous worktop, recessed basin, mixer and induction zone.
 const perimeterTop=mat('#ded7c6',{roughness:.74});
 const enamel=mat('#333933',{roughness:.24});
-box(.1,29.25,2.18,38.6,3,3.12,perimeterTop,furn);
-box(.1,27.18,9.75,29.32,3,3.12,perimeterTop,furn);
-box(.12,27.99,9.72,28.04,3.13,4.78,mat('#77805c'),furn);
+box(.1,29.25,2.18,39.5,3,3.12,perimeterTop,furn);
+box(.1,27.18,7.85,29.32,3,3.12,perimeterTop,furn);
+box(.12,27.99,7.82,28.04,3.13,4.78,mat('#77805c'),furn);
 box(.42,33.7,1.83,36.05,3.12,3.15,metal,furn);
 box(.53,33.84,1.7,35.91,3.15,3.17,enamel,furn);
 const faucetPath=new THREE.CatmullRomCurve3([P(.29,34.8,3.1),P(.29,34.8,4.1),P(.55,34.8,4.32),P(.95,34.8,4.2),P(.98,34.8,3.94)]);
@@ -198,34 +199,40 @@ for(const x of [4.72,5.98])for(const z of [27.95,28.58]){
   const ring=new THREE.Mesh(new THREE.RingGeometry(.235,.25,24),metal);
   ring.rotation.x=-Math.PI/2;ring.position.copy(P(x,z,3.185));furn.add(ring);
 }
-for(const z of [31.15,33.12,35.09]){
+for(const z of [33.15,35.12,37.09]){
   box(10.10,z,10.16,z+1.86,.31,2.89,cabinetMaterial,furn);
 }
 const crockery=mat('#b6a891',{roughness:.82});
 const bowl=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.15,0),new THREE.Vector2(.38,.05),new THREE.Vector2(.64,.29),new THREE.Vector2(.62,.32),new THREE.Vector2(.34,.105),new THREE.Vector2(.01,.09)],36),crockery);
-bowl.position.copy(P(7.6,33.3,3.16));furn.add(bowl);
-// Fixtures face the clear aisle in each bath and the hall outside the laundry.
+bowl.position.copy(P(7.6,35.3,3.16));furn.add(bowl);
+// Bath and laundry fixtures as drawn on A2.1. at(ax,az,ux,uz) maps wall-relative (u along the wall, v into the room) to plan feet.
 const porcelain=mat('#faf8f0'),greenTile=mat('#aac0ac'),applianceGlass=mat('#39444a');
-for(const [x,z] of [[15,14],[19.1,20]]){
-  box(x,z,x+3,z+1.65,.14,2.85,cabinetMaterial,furn);
-  box(x-.05,z-.05,x+3.05,z+1.7,2.85,3.04,porcelain,furn);
-  box(x+.6,z+.3,x+2.4,z+1.3,3.04,3.07,M.conc,furn);
-  box(x+.35,z,x+2.65,z+.08,3.8,6.4,M.glass,furn);
-  box(x+3.4,z,x+4.7,z+.62,.14,2.4,porcelain,furn);
-  roundDetail(x+4.05,z+1.12,1,.7,.49,.95,porcelain);
-}
-box(22,13.95,24.68,18.86,.14,.34,porcelain,furn);
-box(21.97,13.94,24.68,14.04,.34,7.3,greenTile,furn);
-box(21.98,14.04,22.05,16.85,.34,6.7,M.glass,furn);
-box(19,29.75,24.65,29.89,.16,7.5,greenTile,furn);
-box(19,27.4,24.65,29.75,.14,.45,porcelain,furn);
-for(const z of [27.4,29.55])box(19,z,24.65,z+.2,.45,1.65,porcelain,furn);
-for(const x of [19,24.45])box(x,27.6,x+.2,29.55,.45,1.65,porcelain,furn);
+const at=(ax,az,ux,uz)=>{const vx=-uz,vz=ux;return{
+ b:(u0,u1,v0,v1,h0,h1,m)=>box(ax+ux*u0+vx*v0,az+uz*u0+vz*v0,ax+ux*u1+vx*v1,az+uz*u1+vz*v1,h0,h1,m,furn),
+ r:(u,v,h,top,bot,depth,m)=>roundDetail(ax+ux*u+vx*v,az+uz*u+vz*v,h,top,bot,depth,m)}};
+function vanity(f,u0,u1){f.b(u0,u1,0,1.65,.14,2.85,cabinetMaterial);f.b(u0-.05,u1+.05,0,1.7,2.85,3.04,porcelain);
+ const n=u1-u0>4?2:1,w=(u1-u0)/n;for(let i=0;i<n;i++)f.b(u0+i*w+.5,u0+(i+1)*w-.5,.3,1.3,3.04,3.07,M.conc);
+ f.b(u0+.35,u1-.35,0,.08,3.8,6.4,M.glass)}
+function toilet(f,u){f.b(u-.65,u+.65,0,.62,.14,2.4,porcelain);f.r(u,1.12,1,.7,.49,.95,porcelain)}
+// Bath 1: double vanity and toilet on the south wall (y 19.2), 30x60 tiled shower at the east end
+const b1=at(14.4,19,1,0);b1.b=((b)=>(u0,u1,v0,v1,h0,h1,m)=>b(u0,u1,-v0,-v1,h0,h1,m))(b1.b);b1.r=((r)=>(u,v,...x)=>r(u,-v,...x))(b1.r);
+vanity(b1,.3,5.1);toilet(b1,6.4);
+box(22,13.85,24.68,18.95,.14,.34,porcelain,furn);
+box(21.97,13.85,24.68,13.95,.34,7.3,greenTile,furn);
+box(21.98,13.95,22.05,16.85,.34,6.7,M.glass,furn);
+// Bath 2: vanity and toilet on the east wall, 60x30 tub across the south end
+const b2=at(24.75,19.4,0,1);
+vanity(b2,1.2,3.6);toilet(b2,5.4);
+box(19.6,29.0,24.65,29.1,.16,7.5,greenTile,furn);
+box(19.6,26.6,24.65,29,.14,.45,porcelain,furn);
+for(const z of [26.6,28.8])box(19.6,z,24.65,z+.2,.45,1.65,porcelain,furn);
+for(const x of [19.6,24.45])box(x,26.8,x+.2,28.8,.45,1.65,porcelain,furn);
+// Stacked laundry behind the bi-fold, facing the hall to the north
 for(const base of [.16,3.18]){
-  box(15.9,20,18.2,22.55,base,base+2.95,porcelain,furn);
+  box(15.8,22.6,18.1,25.4,base,base+2.95,porcelain,furn);
   const door=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.11,32),applianceGlass);
-  door.rotation.z=Math.PI/2;door.position.copy(P(15.86,21.27,base+1.36));furn.add(door);
-  box(15.82,20.27,15.9,22.25,base+2.4,base+2.71,M.conc,furn);
+  door.rotation.x=Math.PI/2;door.position.copy(P(16.95,22.56,base+1.36));furn.add(door);
+  box(16.07,22.52,17.83,22.6,base+2.4,base+2.71,M.conc,furn);
 }
 // Exterior concept from the owner's street-view reference. Distances are illustrative.
 const exterior=new THREE.Group();
@@ -255,19 +262,19 @@ roofWing(12.8,W,13.2,10.4,M.oak);
 // Vertical siding stops at the window head and sill.
 for(let x=.25;x<12.8;x+=.62){
   const top=10.4+4.9*x/12.8;
-  const inWindow=x>3.4&&x<9.2;
+  const inWindow=x>3.2&&x<10;
   box(x,D+.29,x+.04,D+.34,inWindow?8.45:0,top,M.ext,exterior);
   if(inWindow)box(x,D+.29,x+.04,D+.34,0,1.95,M.ext,exterior);
 }
-for(const x of [3.5,6.3,9.1])box(x-.07,D+.28,x+.07,D+.4,2,8.4,M.ink,exterior);
-for(const h of [2,4.1,8.4])box(3.4,D+.28,9.2,D+.4,h-.07,h+.07,M.ink,exterior);
+for(const x of [3.3,6.6,9.9])box(x-.07,D+.28,x+.07,D+.4,2,8.4,M.ink,exterior);
+for(const h of [2,4.1,8.4])box(3.2,D+.28,10,D+.4,h-.07,h+.07,M.ink,exterior);
 // Clad the recessed entry while preserving its door and sidelight openings.
-for(const [a,b] of [[12.8,13.5],[15.4,16.7],[19.7,20.6],[22.5,W]])
+for(const [a,b] of [[12.8,16.7],[22.7,W]])
   box(a,46,b,46.08,0,H,M.oak,exterior);
 box(12.8,46,W,46.08,8,H,M.oak,exterior);
-for(const [a,b] of [[13.5,15.4],[20.6,22.5]])box(a,46,b,46.08,0,3,M.oak,exterior);
-for(const x of [16.7,19.7])box(x-.09,46,x+.09,46.2,0,8,M.ink,exterior);
-box(16.6,46,19.8,46.2,7.85,8.1,M.ink,exterior);
+for(const [a,b] of [[16.7,18.2],[21.2,22.7]])box(a,46,b,46.08,0,1,M.oak,exterior);
+for(const x of [16.7,18.2,21.2,22.7])box(x-.09,46,x+.09,46.2,0,8,M.ink,exterior);
+box(16.6,46,22.8,46.2,7.85,8.1,M.ink,exterior);
 box(12.86,45.75,W,50.6,.1,.42,M.oak,exterior);
 box(12.86,50.6,W,51.4,.02,.22,M.oak,exterior);
 // ceiling for the walk

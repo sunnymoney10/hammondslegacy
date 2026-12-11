@@ -72,7 +72,7 @@ function setLampsTarget(){return lampOverride!==null?lampOverride:night}
 
 // ---- chapters (real stops from the live walkthrough, ordered by a day) ----
 // cam/look: plan feet [x,y,h]; ext: roof and street visible; room: plan rect [x0,y0,x1,y1] lit on the card
-const R={bed1:[14.2,0,25,13.6],bed2:[0,0,10.7,11.3],flex:[0,15.6,10.7,27.2],kitchen:[0,27.2,12.4,38.5],living:[12.8,30.2,25,45.7],dining:[0,38.5,12.8,50.5],porch:[12.8,45.7,25,50.5],all:[0,0,25,50.5]};
+const R={bed1:[14.2,0,25,13.6],bed2:[0,0,10.7,11.3],flex:[0,15.9,10.7,27.2],kitchen:[0,27.2,12.4,38.5],living:[12.8,29.3,25,45.7],dining:[0,38.5,12.8,50.5],porch:[12.8,45.7,25,50.5],all:[0,0,25,50.5]};
 const CHAPTERS=[
  {t:330,cam:[12.5,26,96],look:[12.5,25.2,0],fov:38,flat:1,ext:0,room:'all',name:'The plan',pair:['Floor plans','the rhythms of everyday life'],dims:'25′ × 50′6″, about 1,200 sq ft',
   h:"Before sunrise, it's a drawing.",p:'A day in Residence No. 01, from first light to lamplight. Every room is the real plan at its real size, lit by the real sun over Wilson.',chips:['2 bedrooms','Flex room','2 baths','Covered porch'],next:'Raise the walls'},
@@ -180,8 +180,8 @@ let sw=null;renderer.domElement.addEventListener('touchstart',e=>{sw={x:e.touche
 renderer.domElement.addEventListener('touchend',e=>{if(!sw||exploring)return;const dx=e.changedTouches[0].clientX-sw.x,dy=e.changedTouches[0].clientY-sw.y;if(Date.now()-sw.t<350&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2){yaw=0;go(cur+(dx<0?1:-1))}sw=null});
 
 // explore freely: orbit the cut-away model, tap a room to go there
-const ROOMS=[['Bedroom',19.6,6.4,1],['Bedroom',5.3,5.6,-1],['Flex room',5.3,21.4,3],['Kitchen',4.6,33.4,2],['Living room',18.6,37.2,4],['Dining',6.2,46.6,7],['Porch',19.2,48.6,6],['Bath',19.6,16.6,-2,1],['Laundry',16.4,21.2,-3,1],['Pantry',16.4,25.1,-4,1],['Bath',21.8,24.4,-5,1]];
-const extraViews={'-1':[9,9.5,4.5,4,'Bedroom two',['Bedrooms','rest and recovery'],'About 10′8″ × 11′4″'],'-2':[15.6,17.4,22,15,'Bath one',['Bath','vanity and shower'],''],'-3':[12.2,21.3,17,21.3,'Laundry',['Laundry','stacked, off the hall'],''],'-4':[12.1,25.4,17.4,25.4,'Pantry',['Pantry','off the central hall'],''],'-5':[20,23,22,28.7,'Bath two',['Bath','the tub at the far end'],'']};
+const ROOMS=[['Bedroom',19.6,6.4,1],['Bedroom',5.3,5.6,-1],['Flex room',5.3,21.4,3],['Kitchen',4.6,33.4,2],['Living room',18.6,37.2,4],['Dining',6.2,46.6,7],['Porch',19.2,48.6,6],['Bath',19.6,16.6,-2,1],['Laundry',16.9,23.9,-3,1],['Pantry',16.8,27.6,-4,1],['Bath',22,24.4,-5,1]];
+const extraViews={'-1':[9,9.5,4.5,4,'Bedroom two',['Bedrooms','rest and recovery'],'About 10′8″ × 11′4″'],'-2':[15.2,14.3,23.5,17.5,'Bath one',['Bath','off bedroom one, double vanity and shower'],''],'-3':[12.3,20.2,17,24.2,'Laundry',['Laundry','stacked, off the hall'],''],'-4':[12.2,27.5,17.4,27.5,'Pantry',['Pantry','off the central hall'],''],'-5':[20.2,20.4,23.6,28.2,'Bath two',['Bath','the tub at the far end'],'']};
 const labels=$('labels');const labEls=ROOMS.map(([n,x,y,ch,q])=>{const b=document.createElement('button');b.type='button';b.className='lab'+(q?' q':'');b.textContent=n;b.onclick=()=>visit(ch);labels.append(b);return{b,v:P(x,y,1)}});
 const DAY=CHAPTERS.length;R.none=[0,0,0,0];R.bed2=R.bed2;
 function visit(ch){setExplore(false,true);if(ch>=0){go(ch);return}const [x,y,lx,ly,name,pair,dims]=extraViews[ch];
