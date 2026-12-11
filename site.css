@@ -133,4 +133,19 @@ footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;fl
 @keyframes room-glide{from{transform:scale(1.035)}}
 @keyframes room-light{from{filter:brightness(.3) sepia(.45) saturate(.8)}}
 @keyframes props-in{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.rooms .room.entering,.rooms .room.entering>img,.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:none}.rooms .spot::after{animation:none}.rooms .spot span{transition:none}}
+/* A slow glide while you look around; it pauses while you point at or focus something in the room. */
+.rooms .room:not(.entering){animation:room-drift 26s ease-in-out infinite alternate}
+.rooms .room-stage:hover .room,.rooms .room-stage:focus-within .room{animation-play-state:paused}
+@keyframes room-drift{to{transform:scale(1.04) translateX(-.8%)}}
+/* Evening light: the room dims and its lamps glow porchlight. */
+.rooms .room>img,.rooms .prop{transition:filter 1.2s ease}
+.rooms .glow{opacity:0;mix-blend-mode:screen;transition:opacity 1.2s ease}
+.rooms .evening .room>img{filter:brightness(.42) saturate(.85)}.rooms .evening .prop{filter:brightness(.55)}
+.rooms .evening .glow{opacity:1}
+.light-switch{position:absolute;z-index:2;top:14px;right:14px;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px 0 12px;border:1px solid #f3efe755;border-radius:30px;background:#1c253099;color:var(--limewash);font:500 .85rem var(--font-sans);cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.light-switch[hidden]{display:none}
+.light-switch span{width:30px;height:18px;border-radius:9px;background:#f3efe740;position:relative;transition:background .3s}
+.light-switch span::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--limewash);transition:transform .3s}
+.light-switch[aria-pressed=true] span{background:var(--porchlight)}.light-switch[aria-pressed=true] span::after{transform:translateX(12px)}
+.light-switch:focus-visible{outline:2px solid var(--porchlight);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.rooms .room:not(.entering){animation:none}.rooms .room>img,.rooms .prop,.rooms .glow,.light-switch span,.light-switch span::after{transition:none}.rooms .room.entering,.rooms .room.entering>img,.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:none}.rooms .spot::after{animation:none}.rooms .spot span{transition:none}}

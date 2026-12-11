@@ -38,4 +38,12 @@ document.querySelectorAll('#homes [data-go]').forEach((door) => {
   door.addEventListener('click', () => show(rooms.findIndex((room) => room.id === door.dataset.go), true));
 });
 document.querySelectorAll('#homes button.spot').forEach((door) => { door.hidden = false; });
+const stage = document.querySelector('#homes .room-stage');
+const lights = stage.querySelector('.light-switch');
+lights.addEventListener('click', () => {
+  const evening = lights.getAttribute('aria-pressed') !== 'true';
+  lights.setAttribute('aria-pressed', String(evening));
+  stage.classList.toggle('evening', evening);
+});
+lights.hidden = false;
 controls.hidden = false;
