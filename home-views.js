@@ -26,6 +26,7 @@ async function show(index, focusRoom) {
   room.classList.add('entering');
   lists.forEach((list) => { list.hidden = list.dataset.for !== room.id; });
   buttons.forEach((item, i) => item.setAttribute('aria-pressed', String(i === index)));
+  placeTabLine();
   caption.textContent = room.dataset.caption;
   if (focusRoom) buttons[index].focus();
 }
@@ -47,3 +48,14 @@ lights.addEventListener('click', () => {
 });
 lights.hidden = false;
 controls.hidden = false;
+
+// The underline under the room tabs slides to the room you are in.
+const tabLine = controls.querySelector('.tab-line');
+function placeTabLine() {
+  const current = buttons.find((item) => item.getAttribute('aria-pressed') === 'true');
+  if (!current) return;
+  tabLine.style.setProperty('--l', current.offsetLeft + 'px');
+  tabLine.style.setProperty('--w', current.offsetWidth + 'px');
+}
+placeTabLine();
+new ResizeObserver(placeTabLine).observe(controls);

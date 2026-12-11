@@ -114,11 +114,15 @@ footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;fl
 .rooms .spot::before,.rooms .spot::after{content:"";position:absolute;left:50%;top:0;border-radius:50%;transform:translate(-50%,-50%)}
 .rooms .spot::before{width:10px;height:10px;background:var(--limewash);box-shadow:0 0 0 2px var(--heirloom),0 1px 6px #0c141999}
 .rooms .spot::after{width:22px;height:22px;border:1.5px solid #f3efe7cc;animation:spot-breathe 2.8s ease-in-out infinite}
-.rooms .spot span{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);white-space:nowrap;padding:8px 11px;background:var(--limewash);color:var(--ink);box-shadow:0 4px 14px #0c141959;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
-.rooms .spot span::after{content:" →";color:var(--heirloom)}.rooms button.spot span::after{content:" ↗"}
-.rooms .spot:hover span,.rooms .spot:focus-visible span{opacity:1;transform:translate(-50%,0)}
+.rooms .spot span{position:absolute;left:50%;bottom:100%;padding:0 0 34px 0;white-space:nowrap;pointer-events:none}
+.rooms .spot span::before{content:"";position:absolute;left:-.75px;bottom:0;width:1.5px;height:34px;background:var(--limewash);box-shadow:0 0 3px #0c141980;transform:scaleY(0);transform-origin:bottom;transition:transform .2s ease-out}
+.rooms .spot b{display:block;margin-left:-.75px;padding:7px 11px 6px;background:var(--limewash);color:var(--ink);font:500 13px/1 var(--font-sans);border-bottom:2px solid var(--heirloom);opacity:0;transform:translateY(4px);transition:opacity .18s .12s,transform .18s .12s}
+.rooms .spot b::after{content:" →";color:var(--heirloom)}.rooms button.spot b::after{content:" ↗"}
+.rooms .spot.to-left span{left:auto;right:50%}.rooms .spot.to-left span::before{left:auto;right:-.75px}.rooms .spot.to-left b{margin:0 -.75px 0 0}
+.rooms .spot:hover span::before,.rooms .spot:focus-visible span::before{transform:none}
+.rooms .spot:hover b,.rooms .spot:focus-visible b{opacity:1;transform:none}
 .rooms .spot:hover::before,.rooms .spot:focus-visible::before{background:var(--heirloom);box-shadow:0 0 0 2px var(--limewash),0 1px 6px #0c141999}
-.rooms .spot:focus-visible{outline:2px solid var(--porchlight);outline-offset:2px;border-radius:50%}
+.rooms .spot:focus-visible{outline:none}.rooms .spot:focus-visible::after{width:26px;height:26px;border:2px solid var(--porchlight);opacity:1;animation:none}
 @keyframes spot-breathe{0%,100%{opacity:.9;transform:translate(-50%,-50%) scale(.85)}50%{opacity:.25;transform:translate(-50%,-50%) scale(1.25)}}
 .rooms figcaption{flex-wrap:wrap;row-gap:6px;padding-bottom:6px}
 .room-index{flex:1 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;padding-top:4px;font-size:.9rem;border-top:1px solid #ffffff1f}
@@ -148,4 +152,11 @@ footer.site-end,.editorial footer.site-end{box-sizing:border-box;display:flex;fl
 .light-switch span::after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--limewash);transition:transform .3s}
 .light-switch[aria-pressed=true] span{background:var(--porchlight)}.light-switch[aria-pressed=true] span::after{transform:translateX(12px)}
 .light-switch:focus-visible{outline:2px solid var(--porchlight);outline-offset:2px}
-@media(prefers-reduced-motion:reduce){.rooms .room:not(.entering){animation:none}.rooms .room>img,.rooms .prop,.rooms .glow,.light-switch span,.light-switch span::after{transition:none}.rooms .room.entering,.rooms .room.entering>img,.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:none}.rooms .spot::after{animation:none}.rooms .spot span{transition:none}}
+@media(prefers-reduced-motion:reduce){.rooms .room:not(.entering){animation:none}.rooms .room>img,.rooms .prop,.rooms .glow,.light-switch span,.light-switch span::after{transition:none}.rooms .room.entering,.rooms .room.entering>img,.rooms .room.entering .room-props,.rooms .room.entering .spot{animation:none}.rooms .spot::after{animation:none}.rooms .spot span::before,.rooms .spot b{transition:none}}
+/* Room tabs: plain words on a hairline, with an underline that slides to the room you are in. */
+.rooms .view-navigation [role=group]:not([hidden]){position:relative;padding:0;border:0;border-bottom:1px solid #f3efe733;border-radius:0}
+.rooms .view-navigation button{border-radius:0;padding:0 14px;color:#f3efe7aa;transition:color .2s}
+.rooms .view-navigation button:hover{color:var(--limewash)}
+.rooms .view-navigation button[aria-pressed=true]{background:transparent;color:var(--limewash)}
+.rooms .tab-line{position:absolute;left:0;bottom:-1px;width:var(--w,0);height:2px;background:var(--porchlight);transform:translateX(var(--l,0));transition:transform .35s cubic-bezier(.3,.7,.3,1),width .35s cubic-bezier(.3,.7,.3,1)}
+@media(prefers-reduced-motion:reduce){.rooms .tab-line{transition:none}}
