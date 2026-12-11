@@ -1,7 +1,7 @@
 // "A day in Lincoln House": nine chapters, one day, each a time of day in one room, lit by the real sun over Wilson.
 // The house comes from walk-house.js unchanged; this file is the day: chapters, sun, dial, plan card, crane moves,
-// the drawing-to-house passes and Explore freely. Returns false when WebGL is unavailable.
-export function startDay(THREE, OrbitControls, buildHouse, onFail){
+// the drawing-to-house passes, soft shading (GTAO) and Explore freely. FX holds the three r160 post-processing classes. Returns false when WebGL is unavailable.
+export function startDay(THREE, OrbitControls, FX, buildHouse, onFail){
 const stage=document.getElementById('stage');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({antialias:true})}catch{onFail();return false}
@@ -26,7 +26,7 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fmt=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
 function wilsonMin(d){const p=new Intl.DateTimeFormat('en-US',{timeZone:TZ,hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(d);return +p.find(x=>x.type==='hour').value*60+ +p.find(x=>x.type==='minute').value}
 const NOW=new Date(),nowMin=wilsonMin(NOW),yr=NOW.getFullYear();
-let season=0,facing=90,clockMin=390;
+let season=0,facing=0,clockMin=390; // facing: compass bearing the front (street side) faces. 730 Lincoln St S faces north (owner, Dec 11 2026).
 function dateFor(m){const base=NOW.getTime()+(m-nowMin)*6e4;if(season===0)return new Date(base);
  const target=season===1?Date.UTC(yr,5,21):Date.UTC(yr,11,21);const today=Date.UTC(NOW.getUTCFullYear(),NOW.getUTCMonth(),NOW.getUTCDate());return new Date(base+(target-today)+(season===1?-36e5:0))}
 const label=m=>fmt.format(dateFor(((m%1440)+1440)%1440));
@@ -59,12 +59,12 @@ function applySun(){const s=sunAt(dateFor(clockMin));const up=s.alt>0;
  const dir=new THREE.Vector3(-Math.sin(rel)*Math.cos(el),Math.sin(el),Math.cos(rel)*Math.cos(el));
  sun.position.copy(dir).multiplyScalar(90);sun.target.position.set(0,0,0);
  const k=clamp(s.alt/12,0,1);
- sun.intensity=up?.6+2.9*k:0.1;sun.color.setHSL(.09,up?.9-.6*k:.25,up?.78+.12*k:.6);if(!up)sun.color.set('#8FA3C8');
- hemi.intensity=(up?.55+.55*k:.34)*(inside?1.1:1);hemi.groundColor.set(up?'#d8ccb6':'#4d4a4c');hemi.color.set(up?'#FFF8EC':'#62739a');
+ sun.intensity=up?.7+3.6*k:0.1;sun.color.setHSL(.09,up?.9-.6*k:.25,up?.78+.12*k:.6);if(!up)sun.color.set('#8FA3C8');
+ hemi.intensity=(up?.55+.55*k:.34)*(inside?.7:1);hemi.groundColor.set(up?'#d8ccb6':'#4d4a4c');hemi.color.set(up?'#FFF8EC':'#62739a');
  tmpC.copy(up?skyLow:skyNight);if(up)tmpC.lerp(skyDay,k);else if(s.alt>-8)tmpC.lerp(skyLow.clone().lerp(new THREE.Color('#5a6a86'),.6),clamp((s.alt+8)/8,0,1)*.6);
- scene.background=tmpC.clone();scene.fog=new THREE.Fog(tmpC.getHex(),90,260);
+ scene.background=tmpC.clone();scene.fog=new THREE.Fog(tmpC.getHex(),140,420);
  night=s.alt<-1;document.documentElement.classList.toggle('night',night);document.body.classList.toggle('night',night);
- renderer.toneMappingExposure=night?1.05:1.18;
+ renderer.toneMappingExposure=night?1.05:(inside?1.08:1.18);
  return {s,dir}}
 function setLampsTarget(){return lampOverride!==null?lampOverride:night}
 
@@ -77,11 +77,11 @@ const CHAPTERS=[
  {t:465,cam:[16,11.6,5.4],look:[19.4,3.6,5.0],fov:70,ext:0,room:'bed1',name:'Bedroom one',pair:['Bedrooms','rest and recovery'],dims:'About 10′10″ × 13′7″',
   h:'Wake up at the back of the house.',p:'The bedroom sits away from the street. Windows on two walls bring the morning in slowly.',chips:['Back of the house','Two windows','Closet'],next:'Morning coffee'},
  {t:500,cam:[12.1,40.8,5.4],look:[4.5,30.2,4.4],fov:70,ext:0,room:'kitchen',name:'The kitchen',pair:['Kitchens','connection and gathering'],dims:'Open to the living room and the table',
-  h:'Coffee at the island.',p:'Whoever is cooking stays in the conversation. The kitchen opens to the living room and the table.',chips:['Island seating','Warm oak cabinets','Pantry off the hall'],next:'The workday'},
- {t:600,cam:[9,25,5.4],look:[3.6,19.6,4.6],fov:70,ext:0,room:'flex',name:'The flex room',pair:['Walls','privacy and peace'],dims:'About 10′8″ × 11′7″',
-  h:'A door that closes on the workday.',p:'The flex room sits off the hall, away from the kitchen. An office now, a guest room later, or a third bedroom.',chips:['Office','Guest room','Third bedroom'],next:'Midday light'},
- {t:750,cam:[17,42.7,5.4],look:[20.5,35.5,4.6],fov:70,ext:0,room:'living',name:'The living room',pair:['Windows','our relationship with daylight'],dims:'Windows on the side and the front',
-  h:'Daylight from two sides.',p:'Light comes in from the side wall and the front, so it moves across the room all day.',chips:['Two-sided light','10′ ceilings','Open plan'],next:'Up on the roof'},
+  h:'Coffee at the island.',p:'Whoever is cooking stays in the conversation. The kitchen opens to the living room and the table.',chips:['Island seating','Warm oak cabinets','Pantry off the hall'],next:'Morning light'},
+ {t:555,cam:[17,42.7,5.4],look:[20.5,35.5,4.6],fov:70,ext:0,room:'living',name:'The living room',pair:['Windows','our relationship with daylight'],dims:'Windows on the side and the front',
+  h:'Daylight from two sides.',p:'Light comes in from the side wall and the front, so it moves across the room all day.',chips:['Two-sided light','10′ ceilings','Open plan'],next:'The workday'},
+ {t:660,cam:[9,25,5.4],look:[3.6,19.6,4.6],fov:70,ext:0,room:'flex',name:'The flex room',pair:['Walls','privacy and peace'],dims:'About 10′8″ × 11′7″',
+  h:'A door that closes on the workday.',p:'The flex room sits off the hall, away from the kitchen. An office now, a guest room later, or a third bedroom.',chips:['Office','Guest room','Third bedroom'],next:'Up on the roof'},
  {t:810,cam:[62,100,58],look:[12.5,25,2],fov:38,ext:1,room:'all',name:'The roof',pair:['Energy systems','independence and affordability'],dims:'An estimate for a 6 kW array, not a spec',
   h:'At midday, the roof can do the work.',p:'On a clear day like this, a 6 kW rooftop array in Wilson would make the number on the right. An average US home uses about 29 kWh a day.',chips:['Clear-sky estimate','Wilson Energy SREP credit'],next:'Coming home'},
  {t:1050,cam:[18.2,61,5.6],look:[17,44,5.4],fov:62,ext:1,room:'porch',name:'The porch',pair:['Porches','community and belonging'],dims:'Covered entry facing the street',
@@ -185,7 +185,7 @@ const DAY=CHAPTERS.length;R.none=[0,0,0,0];R.bed2=R.bed2;
 function visit(ch){setExplore(false,true);if(ch>=0){go(ch);return}const [x,y,lx,ly,name,pair,dims]=extraViews[ch];
  CHAPTERS[DAY]={t:clockMin,cam:[x,y,5.4],look:[lx,ly,4.6],fov:70,ext:0,room:ch==-1?'bed2':'none',name,pair,dims,h:name+'.',p:'',chips:[],next:'Back to the day',visit:1};go(DAY)}
 function setExplore(on,quiet){exploring=on;document.body.classList.toggle('explore',on);controls.enabled=on;labels.style.display=on?'block':'none';$('explore').textContent=on?'Back to the day':'Explore freely';
- if(on){document.body.classList.remove('out');tw=null;inside=false;exterior.visible=false;cam.fov=40;cam.updateProjectionMatrix();cam.position.copy(P(48,78,52));controls.target.copy(P(12.5,25,0));look.copy(controls.target);
+ if(on){document.body.classList.remove('out');tw=null;inside=false;exterior.visible=false;cam.fov=40;cam.updateProjectionMatrix();controls.target.copy(P(12.5,25,0));cam.position.copy(P(48,78,52)).sub(controls.target).multiplyScalar(cam.aspect<.8?1.7:1).add(controls.target);look.copy(controls.target);
   $('h1').textContent='Turn it around. Tap a room to step in.';$('count').textContent='Explore';if(!userClock)clockMin=Math.max(300,nowMin);refresh()}
  else if(!quiet)go(cur>=DAY?0:cur,true)}
 $('explore').onclick=()=>setExplore(!exploring);$('endExplore').onclick=()=>setExplore(true);
@@ -196,6 +196,12 @@ new ResizeObserver(resize).observe(stage);resize();
 
 let last=0;
 renderer.autoClear=false;
+let composer=null,gtao=null;
+try{composer=new FX.EffectComposer(renderer);composer.addPass(new FX.RenderPass(scene,cam));
+ gtao=new FX.GTAOPass(scene,cam,stage.clientWidth,stage.clientHeight);gtao.output=FX.GTAOPass.OUTPUT.Default;gtao.blendIntensity=.85;
+ gtao.updateGtaoMaterial({radius:1.6,distanceExponent:1.6,thickness:1.2,scale:1.1,samples:12});gtao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});
+ composer.addPass(gtao);composer.addPass(new FX.OutputPass())}catch(e){console.warn('Shading pass off',e);composer=null}
+const sizeFX=()=>{if(composer){composer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<=820?1.5:2));composer.setSize(stage.clientWidth,stage.clientHeight)}};new ResizeObserver(sizeFX).observe(stage);sizeFX();
 renderer.setAnimationLoop(t=>{
  const c=CHAPTERS[cur];const dt=Math.min(.1,(t-(last||t))/1000);last=t;const f=r=>reduce?1:1-Math.exp(-dt*r);
  if(tw)tw(t);
@@ -217,7 +223,7 @@ renderer.setAnimationLoop(t=>{
  // labels
  if(exploring){const w=stage.clientWidth,h=stage.clientHeight;labEls.forEach(({b,v})=>{tmp.copy(v).project(cam);b.style.left=((tmp.x+1)/2*w)+'px';b.style.top=((1-tmp.y)/2*h)+'px'})}
  // passes: house, paper wash, ink lines
- renderer.clear();cam.layers.set(0);renderer.render(scene,cam);
+ cam.layers.set(0);if(composer&&paperA<.02){composer.render(dt)}else{renderer.clear();renderer.render(scene,cam)}
  if(paperA>.01){const bg=scene.background,fog=scene.fog;scene.background=null;scene.fog=null;paperMat.opacity=paperA*.9;scene.overrideMaterial=paperMat;renderer.render(scene,cam);scene.overrideMaterial=null;
   inkMat.opacity=paperA;cam.layers.set(1);renderer.render(scene,cam);cam.layers.set(0);scene.background=bg;scene.fog=fog}
 });

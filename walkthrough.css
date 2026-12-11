@@ -144,6 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .pair{font-size:19px}
  .nav{left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}
  .dots,.hint{display:none}
+ .lab.q{display:none}
  .next{flex:1;justify-content:space-between}
  .big strong{font-size:54px}
  .dial{width:112px;height:112px}.dlrow{grid-template-columns:1fr 112px}

@@ -89,8 +89,9 @@ function staticView(){
  document.getElementById('endbtns').classList.remove('hidden');
 }
 try{
- const [THREE,orbit]=await Promise.all([import('./vendor/three-r160/three.module.js'),import('./vendor/three-r160/OrbitControls.js')]);
- startDay(THREE,orbit.OrbitControls,buildHouse,staticView);
+ const V='./vendor/three-r160/';
+ const [THREE,orbit,...fx]=await Promise.all(['three.module.js','OrbitControls.js','postprocessing/EffectComposer.js','postprocessing/RenderPass.js','postprocessing/GTAOPass.js','postprocessing/OutputPass.js'].map(f=>import(V+f)));
+ startDay(THREE,orbit.OrbitControls,Object.assign({},...fx),buildHouse,staticView);
 }catch(e){console.error('The walkthrough could not start.',e);staticView()}
 </script>
 </body>
