@@ -1,5 +1,53 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Attain · Hammonds Legacy Homes</title><link rel="stylesheet" href="assets/fonts/fonts.css"><link rel="stylesheet" href="site.css"></head>
-<body class="folio"><a class="skip" href="#content">Skip to content</a><header class="site-bar"><a class="brand" href="index.html"><img src="hl-lockup.svg" alt="Hammonds Legacy Homes"></a><nav aria-label="Main navigation"><a href="lincoln-house.html">Homes</a><a href="explore.html">Explore Wilson</a><a href="attain.html" aria-current="page">Attain</a><a href="journal.html">Journal</a><a href="legacy.html">Our Legacy</a><a href="passport.html">My Home</a></nav><details><summary>Menu</summary><nav aria-label="Main navigation"><a href="lincoln-house.html">Homes</a><a href="explore.html">Explore Wilson</a><a href="attain.html" aria-current="page">Attain</a><a href="journal.html">Journal</a><a href="legacy.html">Our Legacy</a><a href="passport.html">My Home</a></nav></details></header>
-<main id="content"><header class="folio-lead"><p class="overline">Attain</p><h1>What does a month at home cost?</h1><p>Use your own figures to see how the loan, the house and the daily commute fit together.</p></header><section class="worksheet"><form id="budget"><h2>Your home budget</h2><p>Illustrative US dollar amounts. Replace them with your lender’s terms and local quotes.</p><fieldset><legend>Purchase and financing</legend><div class="field-grid"><label>Purchase price ($)<input name="price" type="number" required min="0" step="0.01" value="200000"></label><label>Down payment ($)<input name="down" type="number" required min="0" step="0.01" value="40000"></label><label>Annual interest rate (%)<input name="rate" type="number" required min="0" step="0.01" value="6"></label><label>Loan term (years)<input name="term" type="number" required min="1" step="1" value="30"></label><label>Estimated closing costs ($)<input name="closing" type="number" required min="0" step="0.01" value="0"></label></div></fieldset><fieldset><legend>Costs of living here</legend><div class="field-grid"><label>Property tax per year ($)<input name="tax" type="number" required min="0" step="0.01" value="1800"></label><label>Insurance per year ($)<input name="insurance" type="number" required min="0" step="0.01" value="1200"></label><label>Utilities and internet per month ($)<input name="utilities" type="number" required min="0" step="0.01" value="200"></label><label>Maintenance reserve per month ($)<input name="maintenance" type="number" required min="0" step="0.01" value="150"></label><label>HOA and mortgage insurance per month ($)<input name="fees" type="number" required min="0" step="0.01" value="0"></label><label>Transportation per month ($)<input name="travel" type="number" required min="0" step="0.01" value="0"></label></div></fieldset><a class="estimate-link" href="#estimate">View monthly estimate</a></form>
-<aside id="estimate" class="estimate" aria-live="polite"><p class="overline">Monthly estimate</p><output id="total">—</output><dl><dt>Principal and interest</dt><dd id="loan">—</dd><dt>Home and living expenses</dt><dd id="other">—</dd></dl><div class="cash"><p class="overline">Estimated upfront cash</p><strong id="cash">—</strong><p>Down payment plus the closing costs you enter.</p></div><p id="note"></p></aside></section><p class="fine">Fixed-rate, fully amortizing loan. Taxes and insurance are spread across twelve months. Ask your lender for a closing-cost estimate. The example starts at $0 for closing costs. This worksheet runs in your browser.</p><noscript>Turn on JavaScript to calculate your estimate.</noscript><script defer src="attain.js"></script></main><footer class="site-end"><a href="index.html"><img src="hl-lockup.svg" width="154" alt="Hammonds Legacy Homes"></a><span>Wilson, North Carolina</span><a href="lincoln-house.html">Residence register</a><a href="explore.html#library">Wilson resource library</a></footer></body></html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Attain | Hammonds Legacy Homes</title><meta name="description" content="Estimate what a month at home costs in Wilson with your own figures.">
+<link rel="icon" href="hl-mark.svg" type="image/svg+xml"><link rel="stylesheet" href="site.css"></head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="bar"><div class="bar-in glass">
+ <a class="brand" href="index.html" aria-label="Hammonds Legacy Homes, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="mark-house" d="M8 8h48v30H40v18H8z"/><rect class="mark-light" x="44" y="42" width="8" height="8"/></svg><span class="wm"><b>Hammonds</b><span>Legacy Homes</span></span></a>
+ <nav class="nav" aria-label="Main"><a href="lincoln-house.html">Homes</a><a href="explore.html">Explore Wilson</a><a href="attain.html" aria-current="page">Attain</a><a href="journal.html">Journal</a><a href="legacy.html">Our Legacy</a><a href="passport.html">My Home</a></nav>
+ <a class="btn btn-main" href="walkthrough.html">Spend a day inside</a>
+ <details class="menu"><summary>Menu</summary><nav class="sheet glass" aria-label="Main"><a href="lincoln-house.html">Homes</a><a href="explore.html">Explore Wilson</a><a href="attain.html" aria-current="page">Attain</a><a href="journal.html">Journal</a><a href="legacy.html">Our Legacy</a><a href="passport.html">My Home</a><a href="walkthrough.html">Spend a day inside Lincoln House</a></nav></details>
+</div></header>
+<main id="content">
+<section class="lead" style="padding-bottom:24px"><div class="wrap">
+ <p class="label">Attain</p><h1 class="h1">What does a month at home cost?</h1><p class="lede">Use your own figures to see how the loan, the house and the daily commute fit together.</p>
+</div></section>
+<section class="sec" style="padding-top:0"><div class="wrap">
+ <div class="split attain-grid">
+  <form id="budget" class="grid" style="gap:14px" novalidate>
+   <fieldset class="solid card"><legend>Purchase and financing</legend><div class="fields"><label class="field">Purchase price ($)<input name="price" type="number" inputmode="decimal" required min="0" step="0.01" value="200000"></label><label class="field">Down payment ($)<input name="down" type="number" inputmode="decimal" required min="0" step="0.01" value="40000"></label><label class="field">Annual interest rate (%)<input name="rate" type="number" inputmode="decimal" required min="0" step="0.01" value="6"></label><label class="field">Loan term (years)<input name="term" type="number" inputmode="decimal" required min="1" step="1" value="30"></label><label class="field">Estimated closing costs ($)<input name="closing" type="number" inputmode="decimal" required min="0" step="0.01" value="0"></label></div></fieldset>
+   <fieldset class="solid card"><legend>Costs of living here</legend><div class="fields"><label class="field">Property tax per year ($)<input name="tax" type="number" inputmode="decimal" required min="0" step="0.01" value="1800"></label><label class="field">Insurance per year ($)<input name="insurance" type="number" inputmode="decimal" required min="0" step="0.01" value="1200"></label><label class="field">Utilities and internet per month ($)<input name="utilities" type="number" inputmode="decimal" required min="0" step="0.01" value="200"></label><label class="field">Maintenance reserve per month ($)<input name="maintenance" type="number" inputmode="decimal" required min="0" step="0.01" value="150"></label><label class="field">HOA and mortgage insurance per month ($)<input name="fees" type="number" inputmode="decimal" required min="0" step="0.01" value="0"></label><label class="field">Transportation per month ($)<input name="travel" type="number" inputmode="decimal" required min="0" step="0.01" value="0"></label></div></fieldset>
+   <p class="note">Illustrative US dollar amounts. Replace them with your lender's terms and local quotes.</p>
+  </form>
+  <aside id="estimate" class="glass card" aria-live="polite">
+   <div class="k"><span>Monthly estimate</span><span class="tag hi">Your numbers</span></div>
+   <div class="big"><strong><output id="total">—</output></strong><em>a month</em></div>
+   <div class="stack" aria-hidden="true"><i class="s1" id="bar-loan"></i><i class="s2" id="bar-other"></i></div>
+   <div class="key"><span style="--c:var(--ink)">Principal and interest <b id="loan">—</b></span><span style="--c:var(--oak)">Home and living <b id="other">—</b></span></div>
+   <div style="border-top:1px solid var(--line);margin-top:20px;padding-top:16px"><p class="label">Estimated upfront cash</p><div class="big"><strong id="cash" style="font-size:40px">—</strong></div><p class="note">Down payment plus the closing costs you enter.</p></div>
+   <p id="note" class="note" style="margin-top:14px"></p>
+  </aside>
+ </div>
+ <p class="note" style="margin-top:28px;max-width:70ch">Fixed-rate, fully amortizing loan. Taxes and insurance are spread across twelve months. Ask your lender for a closing-cost estimate. The example starts at $0 for closing costs. This worksheet runs in your browser and sends nothing anywhere.</p>
+ <noscript><p>Turn on JavaScript to calculate your estimate.</p></noscript>
+</div></section>
+</main>
+<footer class="foot">
+ <div class="wrap">
+  <div class="foot-top">
+   <div>
+    <a class="brand" href="index.html" aria-label="Hammonds Legacy Homes, home"><svg viewBox="0 0 64 64" aria-hidden="true"><path class="mark-house" d="M8 8h48v30H40v18H8z"/><rect class="mark-light" x="44" y="42" width="8" height="8"/></svg><span class="wm"><b>Hammonds</b><span>Legacy Homes</span></span></a>
+    <h2 style="margin-top:36px">Life, designed.<br><span>Where home reflects life.</span></h2>
+   </div>
+   <div><p class="label">Homes</p><ul><li><a href="lincoln-house.html">Lincoln House</a></li><li><a href="walkthrough.html">A day inside</a></li><li><a href="walkthrough.html#plan">Floor plan</a></li><li><a href="materials.html">Interior finishes</a></li></ul></div>
+   <div><p class="label">Living here</p><ul><li><a href="explore.html">Explore Wilson</a></li><li><a href="explore.html#library">Planning library</a></li><li><a href="attain.html">Attain: a home budget</a></li></ul></div>
+   <div><p class="label">Hammonds</p><ul><li><a href="legacy.html">Our Legacy</a></li><li><a href="journal.html">Journal</a></li><li><a href="passport.html">Home Passport</a></li></ul></div>
+  </div>
+  <div class="foot-bottom"><span>Wilson, North Carolina</span><span>Now in Wilson: <span data-sun="time"></span>. <span data-sun="line"></span></span></div>
+ </div>
+</footer>
+<script src="site.js"></script>
+<script src="attain.js" defer></script>
+</body></html>
